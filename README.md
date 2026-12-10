@@ -2,6 +2,8 @@
 
 > **Elegance in Writing** — *Where technology meets the art of creation.*
 
+![Stilo Banner](/assets/StiloNero.png)
+
 Stilo Office is a **lightweight, elegant and free** office suite: write, calculate, present and read PDFs in a single window, each document in its own tab. It is built with **Avalonia** (.NET 11) and reuses the **Stilo** components (Writer, Calc, Presentations, Pdf), hosted in a WebView as Blazor pages.
 
 > ⚠️ **Version 0.1.0 beta** — under active development; expect bugs and breaking changes.
