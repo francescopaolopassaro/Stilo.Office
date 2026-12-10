@@ -52,6 +52,7 @@ else
     {
         if (!firstRender) return;
         _self = DotNetObjectReference.Create(this);
+        _state.SignalUiReady();
         try { await JS.InvokeVoidAsync("soWatchFiles", _self); } catch { /* bridge non pronto: titolo resta quello della sessione */ }
     }
 

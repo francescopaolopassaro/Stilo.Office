@@ -83,6 +83,10 @@ public partial class MainWindow : Window
 
         // File aperti da riga di comando, dalle associazioni o inviati da un'istanza secondaria
         // (apre .docx → Stilo Office → Writer). Una sessione per file, senza duplicati.
+        // Attende il primo render di Blazor: aprire prima fa montare Writer/Calc su un circuito non pronto (errore + «Ricarica»).
+        await Task.WhenAny(_state.UiReady, Task.Delay(TimeSpan.FromSeconds(15)));
+        await Task.Delay(300);
+
         var launchFiles = Program.LaunchArguments.Concat(Program.PendingLaunches).ToArray();
         Program.PendingLaunches.Clear();
         foreach (var arg in launchFiles)

@@ -124,6 +124,13 @@ public sealed class OfficeShellState : INotifyPropertyChanged
 
     public static OfficeShellState Instance { get; } = new();
 
+    private readonly TaskCompletionSource _uiReady = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+    /// <summary>Completato quando il layout Blazor ha eseguito il primo render (WebView + bridge JS pronti).</summary>
+    public Task UiReady => _uiReady.Task;
+
+    public void SignalUiReady() => _uiReady.TrySetResult();
+
     private OfficeShellState()
     {
         Sessions.CollectionChanged += (_, _) => Raise(nameof(HasSessions));
