@@ -1,0 +1,261 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+             xmlns:views="using:Stilo.Office.App.Views"
+             x:Class="Stilo.Office.App.Views.HomeView"
+             >
+
+    <UserControl.Styles>
+        <Style Selector="Button.card">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#ECE5D6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="20" />
+            <Setter Property="Padding" Value="22,22,22,18" />
+            <Setter Property="Width" Value="236" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Top" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="RenderTransform" Value="none" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" />
+                </Transitions>
+            </Setter>
+        </Style>
+        <Style Selector="Button.card /template/ ContentPresenter">
+            <Setter Property="BoxShadow" Value="0 1 2 0 #0F2A1F08, 0 10 28 -8 #1A9C7434" />
+            <Setter Property="CornerRadius" Value="20" />
+        </Style>
+        <Style Selector="Button.card:pointerover">
+            <Setter Property="RenderTransform" Value="translateY(-4px)" />
+        </Style>
+        <Style Selector="Button.card:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E0C27A" />
+            <Setter Property="BoxShadow" Value="0 2 4 0 #142A1F08, 0 22 44 -10 #339C7434" />
+        </Style>
+        <Style Selector="Button.card:pressed">
+            <Setter Property="RenderTransform" Value="translateY(-1px)" />
+        </Style>
+
+        <Style Selector="TextBlock.cardtitle">
+            <Setter Property="FontFamily" Value="Georgia, Times New Roman, serif" />
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#2A2418" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style Selector="TextBlock.cardtag">
+            <Setter Property="FontSize" Value="10.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="LetterSpacing" Value="0.4" />
+            <Setter Property="Foreground" Value="#9C7434" />
+            <Setter Property="Margin" Value="0,0,0,3" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Border.pill">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E6D9B8" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="99" />
+            <Setter Property="Padding" Value="14,7" />
+        </Style>
+        <Style Selector="TextBlock.carddesc">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Foreground" Value="#7A7060" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="18" />
+        </Style>
+        <Style Selector="TextBlock.cardgo">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#9C7434" />
+            <Setter Property="Margin" Value="0,14,0,0" />
+        </Style>
+
+        <Style Selector="Border.ico">
+            <Setter Property="Width" Value="52" />
+            <Setter Property="Height" Value="52" />
+            <Setter Property="CornerRadius" Value="15" />
+            <Setter Property="Margin" Value="0,0,0,18" />
+            <Setter Property="BoxShadow" Value="0 8 16 -6 #55000000" />
+        </Style>
+        <Style Selector="Border.ico Path">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Stroke" Value="#FFFFFF" />
+            <Setter Property="StrokeThickness" Value="1.8" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+        </Style>
+        <Style Selector="Border.ico-writer"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#D9B25F" Offset="0" /><GradientStop Color="#9C7434" Offset="1" /></LinearGradientBrush></Setter></Style>
+        <Style Selector="Border.ico-calc"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#7FB69A" Offset="0" /><GradientStop Color="#2F7A5C" Offset="1" /></LinearGradientBrush></Setter></Style>
+        <Style Selector="Border.ico-presentations"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#E7A66A" Offset="0" /><GradientStop Color="#B4602A" Offset="1" /></LinearGradientBrush></Setter></Style>
+        <Style Selector="Border.ico-pdf"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#D98282" Offset="0" /><GradientStop Color="#A33A3A" Offset="1" /></LinearGradientBrush></Setter></Style>
+
+        <Style Selector="Button.recent">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="10,8" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.recent:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FBF5E6" />
+        </Style>
+        <Style Selector="Button.recent:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#F3E7C6" />
+        </Style>
+        <Style Selector="TextBlock.rname">
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#2A2418" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="TextBlock.rsub">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Foreground" Value="#9A8F78" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid>
+        <!-- Fondo: lavaggio avorio con alone dorato dietro al logo (tema sempre chiaro) -->
+        <Border>
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Color="#FFFDF8" Offset="0" />
+                    <GradientStop Color="#FAF8F3" Offset="0.55" />
+                    <GradientStop Color="#F5F0E4" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
+        <Ellipse Width="760" Height="520" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,-190,0,0" IsHitTestVisible="False">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Color="#40E6C983" Offset="0" />
+                    <GradientStop Color="#00E6C983" Offset="1" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <ScrollViewer>
+            <StackPanel HorizontalAlignment="Stretch" VerticalAlignment="Center" Spacing="40" Margin="48,40">
+
+                <!-- Hero (testi dal sito Stilo) -->
+                <StackPanel Spacing="12" HorizontalAlignment="Center">
+                    <Image Source="avares://StiloOffice/Assets/stilo-icon.png" Width="96" Height="96" HorizontalAlignment="Center" />
+                    <StackPanel HorizontalAlignment="Center" Spacing="2">
+                        <TextBlock Text="Stilo" FontFamily="Georgia, Times New Roman, serif" FontSize="22" FontWeight="SemiBold" LetterSpacing="6" HorizontalAlignment="Center" Foreground="#2A2418" />
+                        <TextBlock Text="Elegance in Writing" FontFamily="Georgia, Times New Roman, serif" FontSize="13" FontStyle="Italic" LetterSpacing="1.2" HorizontalAlignment="Center" Foreground="#9C7434" />
+                    </StackPanel>
+                    <StackPanel HorizontalAlignment="Center" Spacing="0" Margin="0,8,0,0">
+                        <TextBlock Text="Where technology meets" FontFamily="Georgia, Times New Roman, serif" FontSize="46" FontWeight="SemiBold" LetterSpacing="-1" HorizontalAlignment="Center" Foreground="#2A2418" TextAlignment="Center" TextWrapping="Wrap" />
+                        <TextBlock Text="the art of creation." FontFamily="Georgia, Times New Roman, serif" FontSize="46" FontStyle="Italic" FontWeight="SemiBold" LetterSpacing="-1" HorizontalAlignment="Center" Foreground="#B8893A" TextAlignment="Center" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <TextBlock Text="{sys:T hero.lead}" FontSize="15.5" Foreground="#7A7060" TextWrapping="Wrap" TextAlignment="Center" MaxWidth="640" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                </StackPanel>
+
+                <!-- Azioni -->
+                <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center">
+                    <Button Classes="primary" Content="{sys:T home.new}" Click="OnNewClick" />
+                    <Button Classes="ghost" Content="{sys:T home.open}" Click="OnOpenClick" />
+                </StackPanel>
+
+                <!-- Card dei moduli -->
+                <WrapPanel HorizontalAlignment="Center" ItemWidth="260" ItemHeight="252">
+                    <Button Classes="card" Tag="Writer" Margin="12" Click="OnCardClick">
+                    <StackPanel>
+                        <Border Classes="ico ico-writer">
+                            <Path Width="22"
+                                  Height="22"
+                                  Stretch="Uniform"
+                                  Fill="Transparent"
+                                  Data="M12 20h9 M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                        </Border>
+                        <TextBlock Classes="cardtag" Text="{sys:T tag.writer}" />
+                        <TextBlock Classes="cardtitle" Text="Writer" />
+                        <TextBlock Classes="carddesc"
+                                   Text="{sys:T mod.writer.desc}" />
+                        <TextBlock Classes="cardgo" Text="{sys:T home.go}" />
+                    </StackPanel>
+                </Button>
+                    <Button Classes="card" Tag="Calc" Margin="12" Click="OnCardClick">
+                    <StackPanel>
+                        <Border Classes="ico ico-calc">
+                            <Path Width="22"
+                                  Height="22"
+                                  Stretch="Uniform"
+                                  Fill="Transparent"
+                                  Data="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 9h18 M3 15h18 M9 3v18" />
+                        </Border>
+                        <TextBlock Classes="cardtag" Text="{sys:T tag.calc}" />
+                        <TextBlock Classes="cardtitle" Text="Calc" />
+                        <TextBlock Classes="carddesc"
+                                   Text="{sys:T mod.calc.desc}" />
+                        <TextBlock Classes="cardgo" Text="{sys:T home.go}" />
+                    </StackPanel>
+                </Button>
+                    <Button Classes="card" Tag="Presentations" Margin="12" Click="OnCardClick">
+                    <StackPanel>
+                        <Border Classes="ico ico-presentations">
+                            <Path Width="22"
+                                  Height="22"
+                                  Stretch="Uniform"
+                                  Fill="Transparent"
+                                  Data="M2 3h20 M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3 M8 21l4-4 4 4" />
+                        </Border>
+                        <TextBlock Classes="cardtag" Text="{sys:T tag.presentations}" />
+                        <TextBlock Classes="cardtitle" Text="{sys:T mod.presentations}" />
+                        <TextBlock Classes="carddesc"
+                                   Text="{sys:T mod.presentations.desc}" />
+                        <TextBlock Classes="cardgo" Text="{sys:T home.go}" />
+                    </StackPanel>
+                </Button>
+                    <Button Classes="card" Tag="Pdf" Margin="12" Click="OnCardClick">
+                    <StackPanel>
+                        <Border Classes="ico ico-pdf">
+                            <Path Width="22"
+                                  Height="22"
+                                  Stretch="Uniform"
+                                  Fill="Transparent"
+                                  Data="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M10 9H8 M16 13H8 M16 17H8" />
+                        </Border>
+                        <TextBlock Classes="cardtag" Text="{sys:T tag.pdf}" />
+                        <TextBlock Classes="cardtitle" Text="Pdf" />
+                        <TextBlock Classes="carddesc"
+                                   Text="{sys:T mod.pdf.desc}" />
+                        <TextBlock Classes="cardgo" Text="{sys:T home.go}" />
+                    </StackPanel>
+                </Button>
+                </WrapPanel>
+
+                <!-- File recenti: un'unica card con righe -->
+                <Border x:Name="RecentCard" IsVisible="False" HorizontalAlignment="Stretch"
+                        Background="#FFFFFF" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="22"
+                        Padding="14,12,14,10" BoxShadow="0 1 2 0 #0F2A1F08, 0 16 36 -12 #1A9C7434">
+                    <StackPanel Spacing="4">
+                        <Grid ColumnDefinitions="*,Auto" Margin="10,4,10,6">
+                            <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+                                <Path Width="16" Height="16" Stretch="Uniform" Stroke="#9C7434" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round"
+                                      Data="M12 8v4l3 2 M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5" />
+                                <TextBlock x:Name="RecentTitle" Text="{sys:T home.recent}" FontFamily="Georgia, Times New Roman, serif"
+                                           FontSize="17" FontWeight="SemiBold" Foreground="#2A2418" />
+                            </StackPanel>
+                            <TextBlock x:Name="RecentCount" Grid.Column="1" FontSize="11.5" Foreground="#9A8F78" VerticalAlignment="Center" />
+                        </Grid>
+                        <Rectangle Height="1" Fill="#F1EADB" Margin="10,0" />
+                        <StackPanel x:Name="RecentPanel" Spacing="2" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock x:Name="FooterText" FontSize="11.5" Foreground="#A89E88" HorizontalAlignment="Center" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

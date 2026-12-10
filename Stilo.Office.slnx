@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Stilo.Office.App/Stilo.Office.App.csproj" />
+  <Project Path="Stilo.Office.Blazor/Stilo.Office.Blazor.csproj" />
+  <Project Path="Stilo.Office.Core/Stilo.Office.Core.csproj" />
+</Solution>

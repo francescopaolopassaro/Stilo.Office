@@ -1,0 +1,135 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Views.SettingsWindow"
+        Title="{sys:T settings.title}"
+        Width="760"
+        Height="620"
+        MinWidth="640"
+        MinHeight="480"
+        Background="#FFFFFF"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <Window.Styles>
+        <Style Selector="TextBlock.h2">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+        <Style Selector="TextBlock.dim">
+            <Setter Property="Foreground" Value="#6B7385" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="TextBlock.kv">
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="Margin" Value="0,0,0,7" />
+        </Style>
+        <Style Selector="TextBlock.mono">
+            <Setter Property="FontFamily" Value="Consolas, Menlo, monospace" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="LineHeight" Value="20" />
+        </Style>
+        <Style Selector="Border.card">
+            <Setter Property="Background" Value="#F8F9FD" />
+            <Setter Property="BorderBrush" Value="#ECE5D6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="Margin" Value="0,0,0,16" />
+        </Style>
+        <Style Selector="Button.action">
+            <Setter Property="Background" Value="#9C7434" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.action:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#7F5E27" />
+        </Style>
+        <Style Selector="Button.action2">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#1F2430" />
+            <Setter Property="BorderBrush" Value="#DFD6C2" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="16,9" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.action2:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#F5F0E4" />
+        </Style>
+    </Window.Styles>
+
+    <TabControl x:Name="Tabs" Margin="20,16">
+        <!-- ── Generale ── -->
+        <TabItem Header="{sys:T settings.general}">
+            <StackPanel Margin="8,20,8,8" Spacing="4">
+                <TextBlock Classes="h2" Text="{sys:T menu.about}" />
+
+                <Border Classes="card">
+                    <StackPanel>
+                        <TextBlock Classes="kv">
+                            <Run Text="{sys:T settings.version}" FontWeight="SemiBold" /><Run x:Name="VersionText" />
+                        </TextBlock>
+                        <TextBlock Classes="kv">
+                            <Run Text="{sys:T settings.exe}" FontWeight="SemiBold" /><Run x:Name="ExeText" />
+                        </TextBlock>
+                        <TextBlock Classes="kv">
+                            <Run Text="{sys:T settings.platform}" FontWeight="SemiBold" /><Run x:Name="PlatformText" />
+                        </TextBlock>
+                        <TextBlock Classes="kv" Margin="0,0,0,0">
+                            <Run Text="{sys:T settings.formats}" FontWeight="SemiBold" /><Run x:Name="FormatsText" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Button Classes="action2" Content="{sys:T wiz.rerun}" Click="OnWizard" HorizontalAlignment="Left" Margin="0,14,0,0" />
+
+                <TextBlock Classes="dim"
+                           Text="{sys:T settings.blurb}"
+                           Margin="0,4,0,0" />
+            </StackPanel>
+        </TabItem>
+
+        <!-- ── Associazioni file ── -->
+        <TabItem Header="{sys:T settings.assoc.tab}">
+            <ScrollViewer Margin="8,20,8,8">
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="h2" Text="{sys:T settings.assoc.head}" />
+                    <TextBlock Classes="dim"
+                               Text="{sys:T settings.assoc.text}"
+                               Margin="0,0,0,14" />
+
+                    <Border Classes="card">
+                        <StackPanel>
+                            <TextBlock Classes="kv" FontWeight="SemiBold" Text="{sys:T settings.assoc.status}" Margin="0,0,0,10" />
+                            <TextBlock Classes="mono" x:Name="StatusText" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,0,0,12">
+                        <Button Classes="action" Content="{sys:T settings.assoc.install}" Click="OnInstall" />
+                        <Button Classes="action2" Content="{sys:T settings.assoc.remove}" Click="OnRemove" />
+                    </StackPanel>
+
+                    <TextBlock Classes="dim" x:Name="ResultText" FontWeight="SemiBold" MinHeight="18" />
+
+                    <Border Classes="card" Margin="0,14,0,0">
+                        <StackPanel>
+                            <TextBlock Classes="kv" FontWeight="SemiBold" Text="{sys:T settings.assoc.how}" Margin="0,0,0,10" />
+                            <TextBlock Classes="dim" x:Name="InstructionsText" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </TabItem>
+    </TabControl>
+</Window>

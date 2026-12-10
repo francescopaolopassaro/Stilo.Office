@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <!-- Tema chiaro: i controlli nativi del WebView (popup <select>, menu) seguono lo scheme. -->
+    <meta name="color-scheme" content="light" />
+    <base href="/" />
+    <link rel="icon" href="data:," />
+    <title>Stilo Office</title>
+    <link rel="stylesheet" href="css/app.css" />
+    <!-- CSS dei pacchetti Stilo come file statici: iniezione a runtime non basta nella WebView
+         (font icone referenziato con percorso relativo che da uno <style> iniettato non si risolve).
+         Stesso elenco di Kodinn (wwwroot/index.html). -->
+    <link rel="stylesheet" href="_content/Stilo.Editor/css/stilo-editor.css" />
+    <link rel="stylesheet" href="_content/Stilo.Theme/css/stilo-theme.css" />
+    <link rel="stylesheet" href="_content/Stilo.Calc/css/stilo-calc.css" />
+    <link rel="stylesheet" href="_content/Stilo.Pdf/css/stilo-pdf.css" />
+    <link rel="stylesheet" href="_content/Stilo.Presentation/css/stilo-presentation.css" />
+</head>
+<body>
+    <div id="app"><div class="sd-boot"><div class="sd-write" role="status" aria-live="polite"><img src="img/stilo-mark.svg" alt="Stilo" width="42" height="72" /><svg viewBox="0 0 120 40" aria-hidden="true"><path class="sd-ink" d="M4 30c14-18 22-22 30-8s14 10 22-4 16-12 24 2 14 10 34-6"/></svg></div></div></div>
+
+    <div id="blazor-error-ui" role="alert" style="display:none;position:fixed;inset-inline:0;bottom:0;background:#fee2e2;color:#991b1b;padding:10px 16px;font:14px/1.4 system-ui,sans-serif;border-top:1px solid #fecaca;z-index:9999;">
+        Si è verificato un errore non recuperabile.
+        <a href="." class="reload" style="color:#991b1b;margin-left:8px;">Ricarica</a>
+    </div>
+
+    <script>
+        // Ponte richiesto da blazor.webview.js (FASI-PROGETTO.md §3.6):
+        //  - JS → .NET: window.external.sendMessage → invokeCSharpAction (iniettato dal WebView
+        //    di Avalonia a ogni creazione documento) → evento WebMessageReceived lato .NET;
+        //  - .NET → JS: il bridge registra il suo handler con window.external.receiveMessage,
+        //    l'host lo conserva in window.__blazorReceive e lo invoca con InvokeScript.
+        window.external = window.external || {};
+        if (!window.external.sendMessage) {
+            window.external.sendMessage = function (message) {
+                if (typeof invokeCSharpAction === 'function') {
+                    invokeCSharpAction(message);
+                } else if (window.external.invokeCSharpAction) {
+                    window.external.invokeCSharpAction(message);
+                } else {
+                    console.error('[Stilo.Office] invokeCSharpAction non disponibile');
+                }
+            };
+        }
+        window.external.receiveMessage = function (callback) {
+            window.__blazorReceive = callback;
+        };
+    </script>
+    <script>
+        // File aperto dall'interno di un componente Stilo (il suo <input type=file>): il componente
+        // non conosce la sessione, quindi segnaliamo il nome al layout per aggiornare titolo/tab.
+        window.soWatchFiles = function (ref) {
+            document.addEventListener('change', function (e) {
+                var t = e.target;
+                if (t && t.tagName === 'INPUT' && t.type === 'file' && t.files && t.files.length) {
+                    ref.invokeMethodAsync('FileChosen', t.files[0].name);
+                }
+            }, true);
+        };
+    </script>
+    <script src="_framework/blazor.webview.js"></script>
+</body>
+</html>

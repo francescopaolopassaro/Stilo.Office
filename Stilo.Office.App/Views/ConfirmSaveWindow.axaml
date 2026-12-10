@@ -1,0 +1,66 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Views.ConfirmSaveWindow"
+        Title="{sys:T dlg.confirm.title}"
+        Width="460"
+        SizeToContent="Height"
+        CanResize="False"
+        Background="#FFFFFF"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+
+    <StackPanel Margin="24,20,24,18" Spacing="18">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <Border Width="34"
+                    Height="34"
+                    CornerRadius="17"
+                    Background="#FEF3C7"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Top">
+                <TextBlock Text="!"
+                           FontWeight="Bold"
+                           FontSize="17"
+                           Foreground="#B45309"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center" />
+            </Border>
+            <TextBlock x:Name="MessageText"
+                       Text="{sys:T dlg.confirm.question}"
+                       FontSize="14.5"
+                       TextWrapping="Wrap"
+                       VerticalAlignment="Center"
+                       MaxWidth="350" />
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal"
+                    Spacing="10"
+                    HorizontalAlignment="Right">
+            <Button x:Name="SaveBtn"
+                    Content="{sys:T btn.save}"
+                    Click="OnSave"
+                    Background="#9C7434"
+                    Foreground="#FFFFFF"
+                    BorderThickness="0"
+                    Padding="18,9"
+                    CornerRadius="10"
+                    FontWeight="SemiBold" />
+            <Button x:Name="DiscardBtn"
+                    Content="{sys:T btn.dontsave}"
+                    Click="OnDiscard"
+                    Background="#FFFFFF"
+                    BorderBrush="#DFD6C2"
+                    BorderThickness="1"
+                    Padding="18,9"
+                    CornerRadius="10" />
+            <Button x:Name="CancelBtn"
+                    Content="{sys:T btn.cancel}"
+                    Click="OnCancel"
+                    Background="#FFFFFF"
+                    BorderBrush="#DFD6C2"
+                    BorderThickness="1"
+                    Padding="18,9"
+                    CornerRadius="10" />
+        </StackPanel>
+    </StackPanel>
+</Window>

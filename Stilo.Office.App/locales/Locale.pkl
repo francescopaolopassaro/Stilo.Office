@@ -1,0 +1,13 @@
+/// Schema comune dei file di lingua di Stilo Office.
+/// Ogni lingua (it.pkl, en.pkl, ...) fa `amends "Locale.pkl"`: Pkl valida i tipi,
+/// l'app legge `code`, `name` e la mappa `strings` (chiave -> testo, segnaposto {0}, {1}).
+module Locale
+
+/// Codice lingua (it, en, fr, de, es, pt).
+code: String
+
+/// Nome nativo mostrato nel selettore.
+name: String
+
+/// Testi dell'interfaccia.
+strings: Mapping<String, String>

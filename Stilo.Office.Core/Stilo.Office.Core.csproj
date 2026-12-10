@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Stilo.Office.Core</RootNamespace>
+    <AssemblyName>Stilo.Office.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PklNet.Core" Version="1.0.0" />
+    <PackageReference Include="PklNet.Extensions.Configuration" Version="1.0.0" />
+    <PackageReference Include="PklNet.Tools" Version="1.0.0" />
+  </ItemGroup>
+
+</Project>

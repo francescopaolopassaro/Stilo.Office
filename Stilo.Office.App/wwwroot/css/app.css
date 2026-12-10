@@ -1,0 +1,380 @@
+/* Stilo Office — tema chiaro, moderno (shell Avalonia + pagine Blazor) */
+
+:root {
+    --so-bg: #faf8f3;
+    --so-surface: #ffffff;
+    --so-border: #ece5d6;
+    --so-text: #1f2430;
+    --so-text-dim: #6b7385;
+    --so-accent: #9c7434;
+    --so-accent-soft: #fbf5e6;
+    --so-radius: 14px;
+    --so-shadow: 0 1px 2px rgba(16, 24, 40, .05), 0 8px 24px rgba(16, 24, 40, .06);
+    --so-rail: 68px;
+}
+
+html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--so-bg);
+    color: var(--so-text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    color-scheme: light;
+}
+
+#app {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* Vista senza sessioni aperte: la home è nativa (Avalonia) e sta davanti alla WebView. */
+.so-blank {
+    flex: 1 1 auto;
+    min-height: 0;
+    background: var(--so-bg);
+}
+
+/* ---------- Shell: rail + contenuto ---------- */
+
+.so-shell {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
+}
+
+.so-rail {
+    width: var(--so-rail);
+    flex: 0 0 var(--so-rail);
+    background: var(--so-surface);
+    border-right: 1px solid var(--so-border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 14px 0 18px;
+    gap: 6px;
+    z-index: 5;
+}
+
+.so-brand-mark {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #c9a24e, #e6c983);
+    color: #fff;
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, .35);
+    user-select: none;
+}
+
+.so-nav {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--so-text-dim);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background .15s ease, color .15s ease;
+}
+
+.so-nav svg { width: 21px; height: 21px; }
+
+.so-nav:hover { background: var(--so-accent-soft); color: var(--so-accent); }
+
+.so-nav.active {
+    background: var(--so-accent-soft);
+    color: var(--so-accent);
+}
+
+.so-nav.active::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--so-accent);
+}
+
+.so-spacer { flex: 1; }
+
+.so-content {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ---------- Home ---------- */
+
+.so-home {
+    height: 100%;
+    overflow: auto;
+    padding: 56px 48px;
+    box-sizing: border-box;
+}
+
+.so-hero { max-width: 860px; margin: 0 auto 36px; text-align: center; }
+
+.so-hero h1 {
+    font-size: 40px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin: 0 0 10px;
+    background: linear-gradient(120deg, #9c7434, #e6c983);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.so-hero p { color: var(--so-text-dim); font-size: 16px; margin: 0; }
+
+.so-cards {
+    max-width: 980px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+}
+
+.so-card {
+    background: var(--so-surface);
+    border: 1px solid var(--so-border);
+    border-radius: var(--so-radius);
+    box-shadow: var(--so-shadow);
+    padding: 22px 20px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+    font: inherit;
+    color: inherit;
+}
+
+.so-card:hover {
+    transform: translateY(-3px);
+    border-color: #e6c983;
+    box-shadow: 0 4px 8px rgba(16, 24, 40, .06), 0 16px 32px rgba(79, 70, 229, .12);
+}
+
+.so-card .ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 14px;
+    color: #fff;
+}
+
+.so-card .ico svg { width: 22px; height: 22px; }
+
+.so-card h3 { margin: 0 0 6px; font-size: 16px; font-weight: 650; }
+.so-card p { margin: 0; color: var(--so-text-dim); font-size: 13px; line-height: 1.45; }
+
+.ico-writer { background: linear-gradient(135deg, #c9a24e, #7f5e27); }
+.ico-calc { background: linear-gradient(135deg, #10b981, #047857); }
+.ico-presentations { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.ico-pdf { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+/* ---------- Moduli ---------- */
+
+.so-module {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--so-surface);
+    overflow: hidden;
+}
+
+.so-module-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px 0;
+    min-height: 34px;
+    border-bottom: 1px solid var(--so-border);
+    background: var(--so-surface);
+}
+
+/* Linguetta del modulo: stesso colore accent dell'icona del modulo nella home. */
+.so-tab {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 650;
+    font-size: 13px;
+    letter-spacing: .01em;
+    color: #fff;
+    padding: 5px 16px;
+    border-radius: 10px 10px 0 0;
+    margin-bottom: -11px;
+    padding-bottom: 9px;
+    box-shadow: 0 6px 14px -8px rgba(60, 40, 10, .45);
+}
+.so-tab-writer { background: linear-gradient(135deg, #d9b25f, #9c7434); }
+.so-tab-calc { background: linear-gradient(135deg, #7fb69a, #2f7a5c); }
+.so-tab-presentations { background: linear-gradient(135deg, #e7a66a, #b4602a); }
+.so-tab-pdf { background: linear-gradient(135deg, #d98282, #a33a3a); }
+.so-module-bar .title { font-weight: 650; font-size: 14px; }
+.so-module-bar .hint { color: var(--so-text-dim); font-size: 12.5px; }
+.so-module-bar .spacer { flex: 1; }
+
+.so-status {
+    font-size: 12.5px;
+    color: var(--so-text-dim);
+    background: var(--so-accent-soft);
+    border-radius: 999px;
+    padding: 4px 12px;
+}
+
+.so-fill {
+    flex: 1;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* I componenti Stilo hanno altezze proprie (es. EditorOptions.MinHeight): va forzato il
+   riempimento del contenitore, come fa Kodinn con ".cw-office-fill > * { height:100% !important }". */
+.so-fill > * {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: 100% !important;
+}
+
+/* StiloEditor: l'area pagine usa flex:0 0 auto e non assorbe l'altezza residua ->
+   resta uno spazio vuoto in fondo. Va espansa per riempire la colonna. */
+.so-fill .se-editor,
+.so-fill .se-content-wrapper {
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+}
+
+.so-fill .se-content-wrapper {
+    overflow: auto !important;
+}
+
+/* ---------- Stampa (Fase 6bis): NativeWebView.PrintToPdfStreamAsync / ShowPrintUI ---------- */
+
+@media print {
+    html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+    }
+
+    /* La chrome (rail/tab/home) è nativa, fuori dalla WebView: qui dentro spariscono solo
+       la barra del modulo e la ribbon/statusbar dei componenti Stilo. */
+    #app {
+        height: auto !important;
+        display: block !important;
+        overflow: visible !important;
+    }
+
+    .so-blank { display: none !important; }
+
+    .so-module {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+    }
+
+    .so-module-bar,
+    .so-status,
+    .se-ribbon-header,
+    .se-ribbon-outer,
+    .se-statusbar,
+    .se-toolbar,
+    .se-toolbar-wrap,
+    .se-object-toolbar,
+    .se-ruler-h-sticky,
+    .se-ruler-v-strip,
+    .se-ml-outline,
+    .se-dialog-overlay,
+    .st-rb-header,
+    .st-busy {
+        display: none !important;
+    }
+
+    /* Senza il righello verticale (colonna da 22px) il contenuto torna a larghezza piena. */
+    .se-content-wrapper {
+        display: block !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+    }
+
+    .so-fill {
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+
+    .so-fill > *,
+    .so-fill .se-editor,
+    .so-fill .se-content-wrapper {
+        height: auto !important;
+        min-height: 0 !important;
+        flex: none !important;
+        overflow: visible !important;
+    }
+
+    /* Contenuto del documento a tutta larghezza, senza ombre/radius da schermo. */
+    .se-content-wrapper,
+    .se-pages {
+        box-shadow: none !important;
+    }
+
+    .se-page,
+    .se-page-content {
+        box-shadow: none !important;
+        border: 0 !important;
+    }
+}
+
+
+/* ---------- Throbber Stilo (dal sito ufficiale): il marchio e il pennino che scrive ---------- */
+
+.sd-loading, .sd-boot { height: 100%; display: flex; align-items: center; justify-content: center; }
+.sd-loading.sd-over { position: absolute; inset: 0; z-index: 2000; background: var(--so-bg); }
+.sd-boot { height: 100vh; background: var(--so-bg); }
+.sd-write { display: flex; flex-direction: column; align-items: center; gap: 10px; color: #6b6256; font-family: Georgia, serif; font-style: italic; }
+.sd-write svg { width: 140px; }
+.sd-ink { fill: none; stroke: #c9a24e; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 160; stroke-dashoffset: 160; animation: sd-ink 1.6s ease-in-out infinite alternate; }
+@keyframes sd-ink { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .sd-ink { animation: none; stroke-dashoffset: 0; } }
+
+
+/* Avviso di stato del modulo (al posto della vecchia barra): in basso a destra sopra il componente. */
+.so-toast {
+    position: absolute;
+    right: 18px;
+    bottom: 40px;
+    z-index: 3000;
+    background: #2a2418;
+    color: #f3e7cd;
+    border: 1px solid rgba(201, 162, 78, .5);
+    box-shadow: 0 14px 34px -10px rgba(0, 0, 0, .35);
+    font-size: 13px;
+}
+
+.so-fill > .so-toast { flex: none !important; height: auto !important; min-height: 0 !important; }

@@ -1,0 +1,91 @@
+@using Stilo.Office.Core
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@inject Stilo.Theme.Localization.StiloText StiloText
+@implements IDisposable
+
+@* Contenuto dei moduli: la rail, le tab e la home sono nativi (Avalonia); qui dentro vive solo
+   il modulo della sessione attiva. La sessione è la stessa della chrome: cambiare tab cambia il
+   parametro e la pagina rilegge il proprio stato da OfficeSession.Document. *@
+@if (_state.ActiveSession is { } session)
+{
+    @switch (session.Module)
+    {
+        case OfficeModule.Writer:
+            <Writer Session="@session" @key="@(session.Id + Loc.Instance.Code)" />
+            break;
+        case OfficeModule.Calc:
+            <Calc Session="@session" @key="@(session.Id + Loc.Instance.Code)" />
+            break;
+        case OfficeModule.Presentations:
+            <Presentations Session="@session" @key="@(session.Id + Loc.Instance.Code)" />
+            break;
+        case OfficeModule.Pdf:
+            <Pdf Session="@session" @key="@(session.Id + Loc.Instance.Code)" />
+            break;
+    }
+}
+else
+{
+    <div class="so-blank"></div>
+}
+
+@code {
+    private readonly OfficeShellState _state = OfficeShellState.Instance;
+
+    private static readonly HashSet<string> _docExts = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".docx", ".dotx", ".html", ".htm", ".md", ".markdown", ".txt",
+        ".xlsx", ".xlsm", ".xltx", ".csv", ".tsv", ".pptx", ".potx", ".pdf",
+    };
+
+    private DotNetObjectReference<OfficeLayout>? _self;
+
+    protected override void OnInitialized()
+    {
+        ApplyLanguage();
+        _state.Changed += OnShellChanged;
+        Loc.Instance.Changed += OnShellChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        try { await JS.InvokeVoidAsync("soWatchFiles", _self); } catch { /* bridge non pronto: titolo resta quello della sessione */ }
+    }
+
+    /// <summary>Un file è stato aperto dentro il componente: la tab ne prende il nome (niente più "Senza titolo").</summary>
+    [JSInvokable]
+    public void FileChosen(string name)
+    {
+        if (_state.ActiveSession is not { } session) return;
+        if (!_docExts.Contains(System.IO.Path.GetExtension(name))) return; // es. immagini inserite nel documento
+        UiThread.Post(() =>
+        {
+            session.Title = name;
+            session.IsDirty = false;
+            _state.NotifyChanged();
+        });
+    }
+
+    /// <summary>La lingua della shell è la sola fonte: Calc, Presentazioni e Pdf leggono StiloText (Stilo.Theme).</summary>
+    private void ApplyLanguage()
+    {
+        try { StiloText.SetLanguage(Loc.Instance.Code); }
+        catch (Exception ex) { Console.Error.WriteLine("[Stilo.Office] Lingua componenti: " + ex.Message); }
+    }
+
+    private void OnShellChanged()
+    {
+        ApplyLanguage();
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        _state.Changed -= OnShellChanged;
+        Loc.Instance.Changed -= OnShellChanged;
+        _self?.Dispose();
+    }
+}

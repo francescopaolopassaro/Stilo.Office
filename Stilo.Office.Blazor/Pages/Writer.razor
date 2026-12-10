@@ -1,0 +1,165 @@
+@using Stilo.Editor.Components
+@using Stilo.Editor.Models
+@using Stilo.Documents.Converters
+@using Stilo.Office.Blazor.Documents
+@using Stilo.Office.Core
+@inject Stilo.Editor.Services.ILocalizationService Localization
+
+@* Modulo Writer: StiloEditor con convertitori docx/pdf. Lo stato vive nella sessione
+   (WriterDoc) così cambiare tab non perde il documento. *@
+<div class="so-module">
+    <div class="so-fill">
+        @if (!string.IsNullOrEmpty(_status))
+        {
+            <span class="so-status so-toast">@_status</span>
+        }
+        @if (_opening)
+        {
+            <Throbber />
+        }
+        <StiloEditor @ref="_editor"
+                     Value="@_doc.Html"
+                     ValueChanged="OnChanged"
+                     Options="_options"
+                     PreferredSaveFormat="SaveFormat.Docx"
+                     DocxConverter="_docxToHtml"
+                     PdfConverter="_pdfToHtml"
+                     OnSave="OnSave"
+                     @key="_doc.Html" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public OfficeSession Session { get; set; } = default!;
+
+    private StiloEditor? _editor;
+    private WriterDoc _doc = new();
+    private string? _status;
+    private bool _opening;
+
+    private readonly IDocxToHtmlConverter _docxToHtml = new DocxToHtmlConverter();
+    private readonly IPdfToHtmlConverter _pdfToHtml = new PdfToHtmlConverter();
+
+    private readonly EditorOptions _options = new()
+    {
+        MinHeight = 520,
+        ShowStatusBar = true,
+        ShowSourceMode = false,
+        Placeholder = "",
+        DarkMode = false,            // tema chiaro di Stilo Office
+        ShowPrintButton = true,      // anteprima/stampa: vedi FASI-PROGETTO Fase 6bis
+        ShowLockIcons = false,
+        Ribbon = new RibbonOptions { ShowLanguageSelector = false },
+    };
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Session.Document is not WriterDoc doc)
+        {
+            doc = new WriterDoc();
+            Session.Document = doc;
+        }
+        _doc = doc;
+
+        // StiloEditor non ha un parametro Language: la lingua della shell passa dal servizio di localizzazione.
+        try { Localization.SetLanguage(Loc.Instance.Code); }
+        catch (Exception ex) { Console.Error.WriteLine("[Stilo.Office] Lingua editor: " + ex.Message); }
+
+        // Prima render: se la sessione nasce da un file, il contenuto va caricato PRIMA di
+        // creare l'editor (così il Value iniziale è già il documento).
+        if (!doc.Loaded && Session.Path is { } path)
+        {
+            doc.Loaded = true;
+            _status = Loc.T("status.opening", Path.GetFileName(path));
+            _opening = true;
+            try
+            {
+                doc.Html = await Task.Run(() => DocumentIO.ReadAsHtml(path));
+                _status = null;
+                _opening = false;
+            }
+            catch (Exception ex)
+            {
+                doc.Html = "<p></p>";
+                _status = Loc.T("status.openfail", ex.Message);
+                _opening = false;
+            }
+        }
+        else
+        {
+            doc.Loaded = true;
+        }
+    }
+
+    // I componenti Stilo emettono eventi di cambio anche solo montandosi/normalizzando il file appena aperto:
+    // nei primi secondi dalla comparsa del componente non sono modifiche dell'utente (niente "modificato" fantasma).
+    private DateTime? _settleUntil;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_settleUntil is null && !_opening) _settleUntil = DateTime.UtcNow.AddSeconds(4);
+    }
+
+    private bool Settling => _settleUntil is null || DateTime.UtcNow < _settleUntil;
+
+    private Task OnChanged(string html)
+    {
+        _doc.Html = html;
+        if (!Settling && !Session.IsDirty) Session.IsDirty = true;
+        return Task.CompletedTask;
+    }
+
+    private async Task OnSave(StiloSaveArgs args)
+    {
+        _doc.Html = args.HtmlContent;
+
+        try
+        {
+            var path = Session.Path;
+            var ext = FileFormats.ExtensionOf(path ?? "");
+
+            // Il salvataggio riusa il file aperto solo se il formato del file è scrittibile
+            // (dotx/pdf no: richiedono conversioni che creerebbero un file non compatibile).
+            bool reuse = path is not null && ext is ".docx" or ".html" or ".htm" or ".md" or ".markdown" or ".txt";
+            if (!reuse)
+            {
+                var baseName = Path.GetFileNameWithoutExtension(path ?? "documento");
+                var suggestedExt = args.Format switch
+                {
+                    SaveFormat.Pdf => ".pdf",
+                    SaveFormat.Html => ".html",
+                    _ => ".docx",
+                };
+                path = await NativeBridge.SaveFileAsync(baseName + suggestedExt, suggestedExt);
+                if (path is null)
+                {
+                    _status = Loc.T("status.cancelled");
+                    return;
+                }
+            }
+
+            var target = path!;
+            var html = _doc.Html;
+            await Task.Run(() => DocumentIO.SaveWriter(html, target));
+
+            // Un salvataggio in PDF è un'esportazione: il documento di lavoro (e la sua tab)
+            // resta quello di prima.
+            bool isExport = FileFormats.ExtensionOf(target) == ".pdf";
+            if (!isExport)
+            {
+                if (!string.Equals(Session.Path, target, StringComparison.OrdinalIgnoreCase))
+                {
+                    Session.Path = target;
+                    Session.Title = Path.GetFileName(target)!;
+                    OfficeShellState.Instance.NotifyChanged();
+                }
+                Session.IsDirty = false;
+            }
+            _status = Loc.T(isExport ? "status.exported" : "status.saved", Path.GetFileName(target));
+        }
+        catch (Exception ex)
+        {
+            _status = Loc.T("status.savefail", ex.Message);
+        }
+    }
+}

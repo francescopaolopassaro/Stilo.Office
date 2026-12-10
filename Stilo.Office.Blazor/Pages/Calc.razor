@@ -1,0 +1,138 @@
+@using Stilo.Calc
+@using Stilo.Calc.Components
+@using Stilo.Calc.Engine
+@using Stilo.Theme.Ribbon
+@using Stilo.Office.Blazor.Documents
+@using Stilo.Office.Core
+
+@* Modulo Calc: StiloCalc su un CalcEngine nuovo o sul foglio caricato dal file della sessione. *@
+<div class="so-module">
+    <div class="so-fill">
+        @if (!string.IsNullOrEmpty(_status))
+        {
+            <span class="so-status so-toast">@_status</span>
+        }
+        @if (_opening)
+        {
+            <Throbber />
+        }
+        <StiloCalc Value="@_doc.Engine"
+                   Height="100%"
+                   OnChanged="OnChanged"
+                   OnSave="OnSave"
+                   Ribbon="_ribbon"
+                   ShowThemeButton="false"
+                   ShowLanguageSelector="false"
+                   ShowAccessibilityButton="false"
+                   DarkMode="false"
+                   @key="_doc.Engine" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public OfficeSession Session { get; set; } = default!;
+
+    private CalcDoc _doc = new();
+    private string? _status;
+    private bool _opening;
+
+    private readonly StiloRibbonOptions _ribbon = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Session.Document is not CalcDoc doc)
+        {
+            doc = new CalcDoc();
+            Session.Document = doc;
+        }
+        _doc = doc;
+
+        if (!doc.Loaded)
+        {
+            doc.Loaded = true;
+            if (Session.Path is { } path)
+            {
+                _status = Loc.T("status.opening", Path.GetFileName(path));
+            _opening = true;
+                try
+                {
+                    var file = path;
+                    doc.Engine = await Task.Run(() => DocumentIO.LoadCalc(file));
+                    _status = null;
+                _opening = false;
+                }
+                catch (Exception ex)
+                {
+                    _status = Loc.T("status.openfail", ex.Message);
+                _opening = false;
+                }
+            }
+        }
+
+        // Il foglio deve esistere prima del primo render (StiloCalc non accetta Value nullo).
+        doc.Engine ??= CreateEngine();
+    }
+
+    private static CalcEngine CreateEngine()
+    {
+        var engine = CalcEngine.CreateWithDefaultFunctions();
+        engine.GetOrCreateSheet("Sheet1");
+        return engine;
+    }
+
+    // I componenti Stilo emettono eventi di cambio anche solo montandosi/normalizzando il file appena aperto:
+    // nei primi secondi dalla comparsa del componente non sono modifiche dell'utente (niente "modificato" fantasma).
+    private DateTime? _settleUntil;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_settleUntil is null && !_opening) _settleUntil = DateTime.UtcNow.AddSeconds(4);
+    }
+
+    private bool Settling => _settleUntil is null || DateTime.UtcNow < _settleUntil;
+
+    private Task OnChanged(CalcEngine engine)
+    {
+        _doc.Engine = engine;
+        if (!Settling && !Session.IsDirty) Session.IsDirty = true;
+        return Task.CompletedTask;
+    }
+
+    private async Task OnSave(byte[] bytes)
+    {
+        try
+        {
+            var path = Session.Path;
+            var ext = FileFormats.ExtensionOf(path ?? "");
+
+            // I byte che StiloCalc produce sono xlsx: su un file csv/tsv si chiede dove salvare.
+            bool reuse = path is not null && ext is ".xlsx" or ".xlsm" or ".xltx";
+            if (!reuse)
+            {
+                var suggested = Path.GetFileNameWithoutExtension(path ?? "foglio") + ".xlsx";
+                path = await NativeBridge.SaveFileAsync(suggested, ".xlsx");
+                if (path is null)
+                {
+                    _status = Loc.T("status.cancelled");
+                    return;
+                }
+            }
+
+            var target = path!;
+            await Task.Run(() => DocumentIO.WriteFile(target, bytes));
+
+            if (!string.Equals(Session.Path, target, StringComparison.OrdinalIgnoreCase))
+            {
+                Session.Path = target;
+                Session.Title = Path.GetFileName(target)!;
+                OfficeShellState.Instance.NotifyChanged();
+            }
+            Session.IsDirty = false;
+            _status = Loc.T("status.saved", Path.GetFileName(target));
+        }
+        catch (Exception ex)
+        {
+            _status = Loc.T("status.savefail", ex.Message);
+        }
+    }
+}

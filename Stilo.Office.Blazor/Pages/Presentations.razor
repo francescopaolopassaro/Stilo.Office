@@ -1,0 +1,130 @@
+@using Stilo.Presentation.Ui
+@using Stilo.Presentation.Ui.Components
+@using Stilo.Presentation.Models
+@using Stilo.Presentation.Templates
+@using Stilo.Theme.Ribbon
+@using Stilo.Office.Blazor.Documents
+@using Stilo.Office.Core
+
+@* Modulo Presentazioni: StiloPresentation sul template predefinito o sul deck del file. *@
+<div class="so-module">
+    <div class="so-fill">
+        @if (!string.IsNullOrEmpty(_status))
+        {
+            <span class="so-status so-toast">@_status</span>
+        }
+        @if (_opening)
+        {
+            <Throbber />
+        }
+        <StiloPresentation Value="@_doc.Deck"
+                           ValueChanged="OnChanged"
+                           OnSave="OnSave"
+                           Ribbon="_ribbon"
+                           Height="100%"
+                           ShowThemeButton="false"
+                           ShowLanguageSelector="false"
+                           ShowAccessibilityButton="false"
+                           DarkMode="false"
+                           @key="_doc.Deck" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public OfficeSession Session { get; set; } = default!;
+
+    private DeckDoc _doc = new();
+    private string? _status;
+    private bool _opening;
+
+    private readonly StiloRibbonOptions _ribbon = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Session.Document is not DeckDoc doc)
+        {
+            doc = new DeckDoc();
+            Session.Document = doc;
+        }
+        _doc = doc;
+
+        if (!doc.Loaded)
+        {
+            doc.Loaded = true;
+            if (Session.Path is { } path)
+            {
+                _status = Loc.T("status.opening", Path.GetFileName(path));
+            _opening = true;
+                try
+                {
+                    var file = path;
+                    doc.Deck = await Task.Run(() => DocumentIO.LoadDeck(file));
+                    _status = null;
+                _opening = false;
+                }
+                catch (Exception ex)
+                {
+                    _status = Loc.T("status.openfail", ex.Message);
+                _opening = false;
+                }
+            }
+        }
+
+        // Il deck deve esistere prima del primo render.
+        doc.Deck ??= DefaultTemplate.Create();
+    }
+
+    // I componenti Stilo emettono eventi di cambio anche solo montandosi/normalizzando il file appena aperto:
+    // nei primi secondi dalla comparsa del componente non sono modifiche dell'utente (niente "modificato" fantasma).
+    private DateTime? _settleUntil;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (_settleUntil is null && !_opening) _settleUntil = DateTime.UtcNow.AddSeconds(4);
+    }
+
+    private bool Settling => _settleUntil is null || DateTime.UtcNow < _settleUntil;
+
+    private Task OnChanged(Presentation deck)
+    {
+        _doc.Deck = deck;
+        if (!Settling && !Session.IsDirty) Session.IsDirty = true;
+        return Task.CompletedTask;
+    }
+
+    private async Task OnSave(byte[] bytes)
+    {
+        try
+        {
+            var path = Session.Path;
+            var ext = FileFormats.ExtensionOf(path ?? "");
+            bool reuse = path is not null && ext is ".pptx" or ".potx";
+            if (!reuse)
+            {
+                var suggested = Path.GetFileNameWithoutExtension(path ?? "presentazione") + ".pptx";
+                path = await NativeBridge.SaveFileAsync(suggested, ".pptx");
+                if (path is null)
+                {
+                    _status = Loc.T("status.cancelled");
+                    return;
+                }
+            }
+
+            var target = path!;
+            await Task.Run(() => DocumentIO.WriteFile(target, bytes));
+
+            if (!string.Equals(Session.Path, target, StringComparison.OrdinalIgnoreCase))
+            {
+                Session.Path = target;
+                Session.Title = Path.GetFileName(target)!;
+                OfficeShellState.Instance.NotifyChanged();
+            }
+            Session.IsDirty = false;
+            _status = Loc.T("status.saved", Path.GetFileName(target));
+        }
+        catch (Exception ex)
+        {
+            _status = Loc.T("status.savefail", ex.Message);
+        }
+    }
+}

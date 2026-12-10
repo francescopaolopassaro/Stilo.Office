@@ -1,0 +1,65 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Stilo.Office.App</RootNamespace>
+    <AssemblyName>StiloOffice</AssemblyName>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <Version>0.1.0-beta</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Product>Stilo Office</Product>
+    <Authors>Passaro Francesco Paolo</Authors>
+    <Description>Suite office cross-platform (Windows, Linux, macOS) costruita con Avalonia e le librerie Stilo.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <!-- WebView ufficiale Avalonia: WebView2 (Windows), WebKitGTK (Linux), WKWebView (macOS). -->
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
+    <!-- Infrastruttura ufficiale Microsoft per ospitare Blazor dentro un WebView (WebViewManager).
+         GeneratePathProperty: serve per copiare blazor.webview.js in wwwroot/_framework come fallback. -->
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView" Version="11.0.1" GeneratePathProperty="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Stilo.Office.Blazor\Stilo.Office.Blazor.csproj" />
+    <ProjectReference Include="..\Stilo.Office.Core\Stilo.Office.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Il SDK "piano" non copia wwwroot in output: il nostro server HTTP lo serve da disco. -->
+  <ItemGroup>
+    <None Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Testi i18n in Pkl (Locale.pkl = schema, <lingua>.pkl = traduzioni): letti a runtime da PklNet / lettore integrato. -->
+    <None Include="locales\**\*.pkl" CopyToOutputDirectory="PreserveNewest" />
+    <!-- Fallback: se l'SDK non genera il manifest static web assets, servire comunque il bridge JS. -->
+    <None Include="$(PkgMicrosoft_AspNetCore_Components_WebView)\staticwebassets\blazor.webview.js"
+          Link="wwwroot\_framework\blazor.webview.js"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- WebViewManager cerca il manifest dei static web assets con il nome dell'ENTRY assembly
+       (StiloOffice.staticwebassets.runtime.json), ma lo genera solo il progetto Razor SDK
+       (la RCL). Rinominiamo quindi il manifest della RCL: contiene tutte le rotte
+       _content/Stilo.*/* (CSS, dizionari Maestro) servite dal nostro server HTTP. -->
+  <Target Name="AdoptRclStaticWebAssetsManifest" AfterTargets="Build">
+    <PropertyGroup>
+      <_RclManifest>$(OutDir)Stilo.Office.Blazor.staticwebassets.runtime.json</_RclManifest>
+      <_AppManifest>$(OutDir)$(AssemblyName).staticwebassets.runtime.json</_AppManifest>
+    </PropertyGroup>
+    <Copy SourceFiles="$(_RclManifest)" DestinationFiles="$(_AppManifest)"
+          Condition="Exists('$(_RclManifest)')" />
+  </Target>
+
+</Project>

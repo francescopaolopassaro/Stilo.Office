@@ -1,0 +1,109 @@
+@using Stilo.Pdf
+@using Stilo.Pdf.Components
+@using Stilo.Theme.Ribbon
+@using Stilo.Office.Blazor.Documents
+@using Stilo.Office.Core
+
+@* Modulo Pdf: StiloPdf sui byte del file aperto nella sessione. *@
+<div class="so-module">
+    <div class="so-fill">
+        @if (!string.IsNullOrEmpty(_status))
+        {
+            <span class="so-status so-toast">@_status</span>
+        }
+        @if (_opening)
+        {
+            <Throbber />
+        }
+        <StiloPdf Value="@_doc.Bytes"
+                  FileName="@_doc.FileName"
+                  Height="100%"
+                  OnSave="OnSave"
+                  Ribbon="_ribbon"
+                  ShowThemeButton="false"
+                  ShowLanguageSelector="false"
+                  ShowAccessibilityButton="false"
+                  DarkMode="false"
+                  @key="_doc.Bytes" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public OfficeSession Session { get; set; } = default!;
+
+    private PdfDoc _doc = new();
+    private string? _status;
+    private bool _opening;
+
+    private readonly StiloRibbonOptions _ribbon = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Session.Document is not PdfDoc doc)
+        {
+            doc = new PdfDoc();
+            Session.Document = doc;
+        }
+        _doc = doc;
+
+        if (!doc.Loaded)
+        {
+            doc.Loaded = true;
+            if (Session.Path is { } path)
+            {
+                _status = Loc.T("status.opening", Path.GetFileName(path));
+            _opening = true;
+                try
+                {
+                    var file = path;
+                    doc.Bytes = await Task.Run(() => File.ReadAllBytes(file));
+                    doc.FileName = Path.GetFileName(file);
+                    _status = null;
+                _opening = false;
+                }
+                catch (Exception ex)
+                {
+                    _status = Loc.T("status.openfail", ex.Message);
+                _opening = false;
+                }
+            }
+        }
+    }
+
+    private async Task OnSave(byte[] bytes)
+    {
+        try
+        {
+            var path = Session.Path;
+            var ext = FileFormats.ExtensionOf(path ?? "");
+            bool reuse = path is not null && ext == ".pdf";
+            if (!reuse)
+            {
+                var suggested = (Path.GetFileNameWithoutExtension(path ?? "documento")) + ".pdf";
+                path = await NativeBridge.SaveFileAsync(suggested, ".pdf");
+                if (path is null)
+                {
+                    _status = Loc.T("status.cancelled");
+                    return;
+                }
+            }
+
+            var target = path!;
+            await Task.Run(() => DocumentIO.WriteFile(target, bytes));
+
+            if (!string.Equals(Session.Path, target, StringComparison.OrdinalIgnoreCase))
+            {
+                Session.Path = target;
+                Session.Title = Path.GetFileName(target)!;
+                _doc.FileName = Path.GetFileName(target);
+                OfficeShellState.Instance.NotifyChanged();
+            }
+            Session.IsDirty = false;
+            _status = Loc.T("status.saved", Path.GetFileName(target));
+        }
+        catch (Exception ex)
+        {
+            _status = Loc.T("status.savefail", ex.Message);
+        }
+    }
+}

@@ -1,0 +1,418 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        xmlns:views="using:Stilo.Office.App.Views"
+        xmlns:core="using:Stilo.Office.Core"
+        x:Class="Stilo.Office.App.Views.MainWindow"
+        x:DataType="core:OfficeShellState"
+        DataContext="{x:Static core:OfficeShellState.Instance}"
+        Title="Stilo Office"
+        Icon="avares://StiloOffice/Assets/stilo-icon.png"
+        Width="1360"
+        Height="860"
+        MinWidth="960"
+        MinHeight="600"
+        Background="#FAF8F3"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Styles>
+        <!-- Barra superiore -->
+        <Style Selector="Button.top">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#1F2430" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="11,6" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.top:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#FBF5E6" />
+        </Style>
+        <Style Selector="Button.top:pressed /template/ ContentPresenter">
+            <Setter Property="Background" Value="#F3E7C6" />
+        </Style>
+        <Style Selector="Button.primary">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#C9A24E" Offset="0" />
+                    <GradientStop Color="#9C7434" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="22,11" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.primary /template/ ContentPresenter">
+            <Setter Property="BoxShadow" Value="0 8 20 -6 #669C7434" />
+            <Setter Property="CornerRadius" Value="12" />
+        </Style>
+        <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#D4AE5A" Offset="0" />
+                    <GradientStop Color="#8A6428" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BoxShadow" Value="0 12 26 -6 #889C7434" />
+        </Style>
+        <Style Selector="Button.ghost">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="#1F2430" />
+            <Setter Property="BorderBrush" Value="#DFD6C2" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.ghost:pointerover /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="#E0C27A" />
+            <Setter Property="Background" Value="#F8F4EA" />
+        </Style>
+
+        <!-- Rail moduli -->
+        <Style Selector="Button.rail">
+            <Setter Property="Width" Value="56" />
+            <Setter Property="Height" Value="56" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="Foreground" Value="#8A7F6A" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.rail:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#F5F0E4" />
+        </Style>
+        <Style Selector="Button.rail.active">
+            <Setter Property="Foreground" Value="#9C7434" />
+        </Style>
+        <Style Selector="Button.rail.active /template/ ContentPresenter">
+            <Setter Property="BorderBrush" Value="#E6C983" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BoxShadow" Value="0 6 14 -6 #559C7434" />
+            <Setter Property="Background" Value="#FBF5E6" />
+        </Style>
+        <Style Selector="Button.rail Path">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Stroke" Value="#8A7F6A" />
+            <Setter Property="StrokeThickness" Value="1.7" />
+            <Setter Property="StrokeLineCap" Value="Round" />
+            <Setter Property="StrokeJoin" Value="Round" />
+        </Style>
+        <Style Selector="Button.rail.active Path">
+            <Setter Property="Stroke" Value="#9C7434" />
+        </Style>
+
+        <!-- Tab sessioni -->
+        <Style Selector="Border.tab">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="11,0" />
+            <Setter Property="Margin" Value="1,4" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Border.tab:pointerover">
+            <Setter Property="Background" Value="#F5F0E4" />
+        </Style>
+        <Style Selector="Border.tab.active">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#E0C27A" />
+            <Setter Property="BoxShadow" Value="0 4 12 -6 #449C7434" />
+        </Style>
+        <Style Selector="Border.tab.active TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Button.tabclose">
+            <Setter Property="Width" Value="17" />
+            <Setter Property="Height" Value="17" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Foreground" Value="#9AA1B2" />
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.tabclose:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#EFE8D8" />
+        </Style>
+        <Style Selector="Button.tabclose:pointerover">
+            <Setter Property="Foreground" Value="#E11D48" />
+        </Style>
+    </Window.Styles>
+
+    <DockPanel>
+        <!-- ══ Barra superiore: logo Stilo.Office + menu Stilo + azioni ══ -->
+        <Border DockPanel.Dock="Top"
+                Height="52"
+                BorderBrush="#E6C983"
+                BorderThickness="0,0,0,1">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,0%">
+                    <GradientStop Color="#FFFFFF" Offset="0" />
+                    <GradientStop Color="#FFFCF4" Offset="1" />
+                </LinearGradientBrush>
+            </Border.Background>
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal"
+                            Spacing="9"
+                            Margin="14,0,0,0"
+                            VerticalAlignment="Center">
+                    <Image Source="avares://StiloOffice/Assets/stilo-icon.png" Width="30" Height="30" VerticalAlignment="Center" />
+                    <TextBlock Text="Stilo Office"
+                               FontFamily="Georgia, Times New Roman, serif"
+                               FontWeight="SemiBold"
+                               FontSize="17"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <!-- Menu a tendina separati (File / Stampa / Strumenti / Aiuto) -->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="4"
+                            Margin="16,0,0,0"
+                            VerticalAlignment="Center">
+
+                    <!-- ── File ── -->
+                    <Button Classes="top"
+                            Content="File ▾">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem Header="{sys:T home.new}" Click="OnNewClick" />
+                                <MenuItem Header="{sys:T home.open}" Click="OnOpenClick" />
+                                <MenuItem Header="{sys:T menu.recent}" x:Name="RecentMenuItem" IsEnabled="False" />
+                                <Separator />
+                                <MenuItem Header="{sys:T btn.save}" Click="OnSaveClick" />
+                                <MenuItem Header="{sys:T menu.saveas}" Click="OnSaveAsClick" />
+                                <MenuItem Header="{sys:T menu.closetab}" Click="OnCloseTabMenuClick" />
+                                <Separator />
+                                <MenuItem Header="{sys:T menu.exit}" Click="OnExitClick" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <!-- ── Strumenti ── -->
+                    <Button Classes="top"
+                            Content="{sys:T menu.tools}">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem Header="{sys:T menu.assoc}" Click="OnAssociationsClick" />
+                                <MenuItem Header="{sys:T menu.settings}" Click="OnSettingsClick" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <!-- ── Aiuto ── -->
+                    <Button Classes="top"
+                            Content="{sys:T menu.help}">
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                                <MenuItem Header="{sys:T wiz.rerun}" Click="OnSetupWizardClick" />
+                                <MenuItem Header="{sys:T menu.about}" Click="OnAboutClick" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3"
+                            Orientation="Horizontal"
+                            Spacing="8"
+                            Margin="0,0,14,0"
+                            VerticalAlignment="Center">
+                    <Button Classes="ghost" Click="OnNewClick" >
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Path Width="15" Height="15" Stretch="Uniform" Stroke="#9C7434" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="M5 12h14 M12 5v14" />
+                            <TextBlock Text="{sys:T btn.new}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="ghost" Click="OnOpenClick" >
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Path Width="15" Height="15" Stretch="Uniform" Stroke="#9C7434" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />
+                            <TextBlock Text="{sys:T btn.open}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="ghost" Click="OnSettingsClick" >
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <Path Width="15" Height="15" Stretch="Uniform" Stroke="#9C7434" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                            <TextBlock Text="{sys:T btn.settings}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ══ Tab delle sessioni aperte (più documenti contemporaneamente) ══ -->
+        <Border DockPanel.Dock="Top"
+                IsVisible="{Binding HasSessions}"
+                Height="40"
+                Background="#FDFCF9"
+                BorderBrush="#ECE5D6"
+                BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto">
+                <ScrollViewer HorizontalScrollBarVisibility="Auto"
+                              VerticalScrollBarVisibility="Disabled"
+                              VerticalAlignment="Center">
+                    <ItemsControl ItemsSource="{Binding Sessions}"
+                                  Margin="7,0,0,0"
+                                  VerticalAlignment="Center">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Horizontal" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="core:OfficeSession">
+                                <Border Classes="tab"
+                                        Classes.active="{Binding IsSelected}"
+                                        PointerPressed="OnTabPointerPressed">
+                                    <StackPanel Orientation="Horizontal" Spacing="7">
+                                        <Ellipse Width="8"
+                                                 Height="8"
+                                                 VerticalAlignment="Center"
+                                                 Fill="#C3C9D8"
+                                                 IsVisible="{Binding !IsDirty}" />
+                                        <Ellipse Width="8"
+                                                 Height="8"
+                                                 VerticalAlignment="Center"
+                                                 Fill="#C9A24E"
+                                                 IsVisible="{Binding IsDirty}" />
+                                        <TextBlock Text="{Binding Title}"
+                                                   FontSize="12.5"
+                                                   VerticalAlignment="Center"
+                                                   MaxWidth="190"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <Button x:Name="TabClose"
+                                                Classes="tabclose"
+                                                Content="✕"
+                                                Focusable="False"
+                                                VerticalAlignment="Center"
+                                                Click="OnCloseTabClick"
+                                                Tag="{Binding}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <Button Grid.Column="1"
+                        Classes="top"
+                        Margin="6,0,8,0"
+                        Padding="11,4"
+                        Content="+"
+                        FontSize="15"
+                        ToolTip.Tip="{sys:T tip.newsession}"
+                        Click="OnNewClick" />
+            </Grid>
+        </Border>
+
+        <!-- ══ Rail moduli (Avalonia) ══ -->
+        <Border DockPanel.Dock="Left"
+                Width="76"
+                Background="#FFFEFB"
+                BorderBrush="#ECE5D6"
+                BorderThickness="0,0,1,0">
+            <StackPanel Spacing="8" Margin="0,16,0,0" HorizontalAlignment="Center">
+                <Button x:Name="RailHome"
+                        Classes="rail"
+                        ToolTip.Tip="Home"
+                        Click="OnRailHomeClick">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Width="20"
+                          Height="20"
+                          Stretch="Uniform"
+                          Fill="Transparent"
+                          Data="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" />
+                        <TextBlock Text="Home" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="RailWriter"
+                        Classes="rail"
+                        Tag="Writer"
+                        ToolTip.Tip="Writer"
+                        Click="OnRailModuleClick">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Width="20"
+                          Height="20"
+                          Stretch="Uniform"
+                          Fill="Transparent"
+                          Data="M12 20h9 M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                        <TextBlock Text="Writer" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="RailCalc"
+                        Classes="rail"
+                        Tag="Calc"
+                        ToolTip.Tip="Calc"
+                        Click="OnRailModuleClick">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Width="20"
+                          Height="20"
+                          Stretch="Uniform"
+                          Fill="Transparent"
+                          Data="M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M3 9h18 M3 15h18 M9 3v18" />
+                        <TextBlock Text="Calc" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="RailPresentations"
+                        Classes="rail"
+                        Tag="Presentations"
+                        ToolTip.Tip="{sys:T mod.presentations}"
+                        Click="OnRailModuleClick">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Width="20"
+                          Height="20"
+                          Stretch="Uniform"
+                          Fill="Transparent"
+                          Data="M2 3h20 M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3 M8 21l4-4 4 4" />
+                        <TextBlock Text="{sys:T mod.slide}" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
+
+                <Button x:Name="RailPdf"
+                        Classes="rail"
+                        Tag="Pdf"
+                        ToolTip.Tip="Pdf"
+                        Click="OnRailModuleClick">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Width="20"
+                          Height="20"
+                          Stretch="Uniform"
+                          Fill="Transparent"
+                          Data="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M10 9H8 M16 13H8 M16 17H8" />
+                        <TextBlock Text="Pdf" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <!-- ══ Contenuto: WebView Blazor (solo quando c'è una sessione) + home nativa sovrapposta (quando non c'è sessione) ══ -->
+        <Grid>
+            <!-- La WebView è un controllo nativo: sta sopra ai controlli Avalonia, quindi va nascosta
+                 quando si vede la home (nessuna sessione attiva). Le sessioni restano vive sotto. -->
+            <NativeWebView Name="WebView" Background="Transparent"
+                           IsVisible="{Binding HasActiveSession}" />
+            <views:HomeView x:Name="Home" IsVisible="{Binding !HasActiveSession}" />
+        </Grid>
+    </DockPanel>
+</Window>

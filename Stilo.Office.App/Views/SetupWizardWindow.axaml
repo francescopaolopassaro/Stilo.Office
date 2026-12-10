@@ -1,0 +1,162 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Views.SetupWizardWindow"
+        Title="{sys:T wiz.title}"
+        Icon="avares://StiloOffice/Assets/stilo-icon.png"
+        Width="760"
+        Height="620"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="#FAF8F3">
+
+    <Window.Styles>
+        <Style Selector="RadioButton.lang">
+            <Setter Property="Width" Value="216" />
+            <Setter Property="Height" Value="64" />
+            <Setter Property="Margin" Value="6" />
+            <Setter Property="Padding" Value="16,0" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#ECE5D6" />
+            <Setter Property="BorderThickness" Value="1.5" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="RadioButton.lang /template/ Grid#RootGrid">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="RadioButton.lang /template/ Border#PART_BorderRoot">
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="BorderBrush" Value="#ECE5D6" />
+            <Setter Property="CornerRadius" Value="16" />
+            <Setter Property="BoxShadow" Value="0 6 16 -10 #269C7434" />
+        </Style>
+        <Style Selector="RadioButton.lang:pointerover /template/ Border#PART_BorderRoot">
+            <Setter Property="BorderBrush" Value="#E0C27A" />
+        </Style>
+        <Style Selector="RadioButton.lang:checked /template/ Border#PART_BorderRoot">
+            <Setter Property="Background" Value="#FBF5E6" />
+            <Setter Property="BorderBrush" Value="#C9A24E" />
+            <Setter Property="BoxShadow" Value="0 10 22 -10 #669C7434" />
+        </Style>
+        <Style Selector="Ellipse.dot">
+            <Setter Property="Width" Value="8" />
+            <Setter Property="Height" Value="8" />
+            <Setter Property="Fill" Value="#E6DCC4" />
+        </Style>
+        <Style Selector="Ellipse.dot.on">
+            <Setter Property="Fill" Value="#C9A24E" />
+            <Setter Property="Width" Value="22" />
+        </Style>
+        <Style Selector="TextBlock.h">
+            <Setter Property="FontFamily" Value="Georgia, Times New Roman, serif" />
+            <Setter Property="FontSize" Value="28" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#2A2418" />
+        </Style>
+        <Style Selector="TextBlock.sub">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Foreground" Value="#7A7060" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="21" />
+        </Style>
+        <Style Selector="Button.wprimary">
+            <Setter Property="Background">
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Color="#C9A24E" Offset="0" />
+                    <GradientStop Color="#9C7434" Offset="1" />
+                </LinearGradientBrush>
+            </Setter>
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Padding" Value="24,11" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.wprimary /template/ ContentPresenter">
+            <Setter Property="BoxShadow" Value="0 8 20 -6 #669C7434" />
+        </Style>
+        <Style Selector="Button.wprimary:pointerover /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="Background" Value="#8A6428" />
+        </Style>
+        <Style Selector="Button.wghost">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#7A7060" />
+            <Setter Property="Padding" Value="16,11" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.wghost:pointerover /template/ ContentPresenter">
+            <Setter Property="Background" Value="#F3ECDC" />
+            <Setter Property="Foreground" Value="#2A2418" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- Intestazione: logo + passo -->
+        <Border Grid.Row="0" Padding="34,26,34,8">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <Image Source="avares://StiloOffice/Assets/stilo-icon.png" Width="46" Height="46" />
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center" Spacing="1">
+                    <TextBlock Text="Stilo Office" FontFamily="Georgia, Times New Roman, serif" FontSize="19" FontWeight="SemiBold" Foreground="#2A2418" />
+                    <TextBlock Text="Elegance in Writing" FontFamily="Georgia, Times New Roman, serif" FontSize="12" FontStyle="Italic" Foreground="#B8893A" />
+                    <TextBlock x:Name="StepText" FontSize="11.5" FontWeight="SemiBold" LetterSpacing="0.8" Foreground="#9C7434" />
+                </StackPanel>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <Ellipse x:Name="Dot1" Classes="dot on" />
+                    <Ellipse x:Name="Dot2" Classes="dot" />
+                    <Ellipse x:Name="Dot3" Classes="dot" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Passi -->
+        <Grid Grid.Row="1" Margin="34,10,34,0">
+            <!-- 1 · Lingua -->
+            <StackPanel x:Name="Step1" Spacing="10">
+                <TextBlock Classes="h" Text="{sys:T wiz.step1.title}" />
+                <TextBlock Classes="sub" Text="{sys:T wiz.step1.sub}" Margin="0,0,0,10" />
+                <WrapPanel x:Name="LangPanel" HorizontalAlignment="Left" />
+            </StackPanel>
+
+            <!-- 2 · Associazioni file -->
+            <StackPanel x:Name="Step2" Spacing="10" IsVisible="False">
+                <TextBlock Classes="h" Text="{sys:T wiz.step2.title}" />
+                <TextBlock Classes="sub" Text="{sys:T settings.assoc.text}" Margin="0,0,0,14" />
+                <Border Background="#FFFFFF" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="18" Padding="22,20"
+                        BoxShadow="0 10 24 -14 #269C7434">
+                    <StackPanel Spacing="10">
+                        <CheckBox x:Name="AssocCheck" IsChecked="True" Content="{sys:T wiz.step2.check}" FontSize="14.5" FontWeight="SemiBold" />
+                        <TextBlock Classes="sub" FontSize="12.5" Text="{sys:T wiz.step2.note}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- 3 · Riepilogo -->
+            <StackPanel x:Name="Step3" Spacing="10" IsVisible="False">
+                <TextBlock Classes="h" Text="{sys:T wiz.step3.title}" />
+                <TextBlock Classes="sub" Text="{sys:T wiz.step3.sub}" Margin="0,0,0,14" />
+                <Border Background="#FFFFFF" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="18" Padding="24,20"
+                        BoxShadow="0 10 24 -14 #269C7434">
+                    <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto" RowSpacing="12" ColumnSpacing="24">
+                        <TextBlock Text="{sys:T wiz.summary.language}" Foreground="#9A8F78" FontSize="13" />
+                        <TextBlock x:Name="SumLang" Grid.Column="1" FontWeight="SemiBold" FontSize="14" />
+                        <TextBlock Grid.Row="1" Text="{sys:T wiz.summary.assoc}" Foreground="#9A8F78" FontSize="13" />
+                        <TextBlock x:Name="SumAssoc" Grid.Row="1" Grid.Column="1" FontWeight="SemiBold" FontSize="14" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Grid>
+
+        <!-- Pulsanti -->
+        <Grid Grid.Row="2" Margin="34,12,34,28" ColumnDefinitions="Auto,*,Auto,Auto">
+            <Button x:Name="SkipBtn" Classes="wghost" Content="{sys:T wiz.skip}" Click="OnSkip" />
+            <Button x:Name="BackBtn" Grid.Column="2" Classes="wghost" Content="{sys:T wiz.back}" Click="OnBack" IsVisible="False" Margin="0,0,8,0" />
+            <Button x:Name="NextBtn" Grid.Column="3" Classes="wprimary" Content="{sys:T wiz.next}" Click="OnNext" />
+        </Grid>
+    </Grid>
+</Window>

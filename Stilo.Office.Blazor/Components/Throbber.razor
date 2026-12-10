@@ -1,0 +1,15 @@
+@* Throbber Stilo (come il sito ufficiale): il marchio e il pennino che scrive. *@
+<div class="sd-loading sd-over">
+    <div class="sd-write" role="status" aria-live="polite">
+        <img src="img/stilo-mark.svg" alt="Stilo" width="42" height="72" />
+        <svg viewBox="0 0 120 40" aria-hidden="true"><path class="sd-ink" d="M4 30c14-18 22-22 30-8s14 10 22-4 16-12 24 2 14 10 34-6" /></svg>
+        @if (!string.IsNullOrEmpty(Text))
+        {
+            <span>@Text</span>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+}
