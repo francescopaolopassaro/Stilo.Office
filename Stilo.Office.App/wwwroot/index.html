@@ -52,6 +52,9 @@
         // File aperto dall'interno di un componente Stilo (il suo <input type=file>): il componente
         // non conosce la sessione, quindi segnaliamo il nome al layout per aggiornare titolo/tab.
         window.soWatchFiles = function (ref) {
+            document.addEventListener('fullscreenchange', function () {
+                ref.invokeMethodAsync('FullscreenChanged', !!document.fullscreenElement);
+            });
             document.addEventListener('change', function (e) {
                 var t = e.target;
                 if (t && t.tagName === 'INPUT' && t.type === 'file' && t.files && t.files.length) {

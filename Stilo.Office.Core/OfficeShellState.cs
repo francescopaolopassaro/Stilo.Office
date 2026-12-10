@@ -131,6 +131,11 @@ public sealed class OfficeShellState : INotifyPropertyChanged
 
     public void SignalUiReady() => _uiReady.TrySetResult();
 
+    /// <summary>Un componente nella WebView entra/esce dal pieno schermo (true = entra): la finestra nativa lo segue.</summary>
+    public event Action<bool>? FullscreenRequested;
+
+    public void SetFullscreen(bool on) => UiThread.Post(() => FullscreenRequested?.Invoke(on));
+
     private OfficeShellState()
     {
         Sessions.CollectionChanged += (_, _) => Raise(nameof(HasSessions));

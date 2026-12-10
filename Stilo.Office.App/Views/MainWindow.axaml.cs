@@ -42,6 +42,7 @@ public partial class MainWindow : Window
         NativeBridge.SaveFile = PickSaveFileAsync;
 
         _state.Changed += OnShellChanged;
+        _state.FullscreenRequested += OnFullscreenRequested;
         OfficeRecents.Changed += OnRecentsChanged;
         Loc.Instance.Changed += OnLanguageChanged;
         OfficeRecents.PruneMissing();
@@ -440,6 +441,25 @@ public partial class MainWindow : Window
 
     // ── Aggiornamento della chrome ─────────────────────────────────────────────────────────
 
+    private WindowState _stateBeforeFullscreen = WindowState.Normal;
+
+    /// <summary>Pieno schermo richiesto da un componente (es. «Presenta»): finestra a tutto schermo e chrome nascosta.</summary>
+    private void OnFullscreenRequested(bool on)
+    {
+        TopBar.IsVisible = !on;
+        RailBar.IsVisible = !on;
+        TabBar.MaxHeight = on ? 0 : double.PositiveInfinity;
+        if (on)
+        {
+            if (WindowState != WindowState.FullScreen) _stateBeforeFullscreen = WindowState;
+            WindowState = WindowState.FullScreen;
+        }
+        else if (WindowState == WindowState.FullScreen)
+        {
+            WindowState = _stateBeforeFullscreen;
+        }
+    }
+
     private void OnShellChanged() => Dispatcher.UIThread.Post(RefreshChrome);
 
     private void RefreshChrome()
@@ -530,6 +550,7 @@ public partial class MainWindow : Window
     private void Cleanup()
     {
         _state.Changed -= OnShellChanged;
+        _state.FullscreenRequested -= OnFullscreenRequested;
         OfficeRecents.Changed -= OnRecentsChanged;
         Loc.Instance.Changed -= OnLanguageChanged;
         NativeBridge.OpenFile = null;

@@ -56,6 +56,9 @@ else
         try { await JS.InvokeVoidAsync("soWatchFiles", _self); } catch { /* bridge non pronto: titolo resta quello della sessione */ }
     }
 
+    [JSInvokable]
+    public void FullscreenChanged(bool on) => _state.SetFullscreen(on);
+
     /// <summary>Un file è stato aperto dentro il componente: la tab ne prende il nome (niente più "Senza titolo").</summary>
     [JSInvokable]
     public void FileChosen(string name)
