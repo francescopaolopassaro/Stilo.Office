@@ -13,8 +13,7 @@ Creare **Stilo Office**: un pacchetto di programmi "in stile office" costruito c
 **Windows, Linux e macOS**, riusando le librerie **Stilo** (di nostra proprietà,
 licenza MIT) e **associando tutti i tipi di file gestiti dai pacchetti Stilo**.
 
-Le librerie Stilo sono componenti **Razor/Blazor**: in Kodinn girano dentro la
-`BlazorWebView` di MAUI. Avalonia non esegue Razor nativamente, quindi l'unico
+Avalonia non esegue Razor nativamente, quindi l'unico
 modo per riusarle è ospitare Blazor dentro un **WebView** nell'app Avalonia.
 
 > **Target: .NET 11** (deciso dall'utente il 2026-12-09). I pacchetti Stilo sono
@@ -36,7 +35,7 @@ modo per riusarle è ospitare Blazor dentro un **WebView** nell'app Avalonia.
 
 ## 3. Risultati della ricerca tecnica (Fase 0 — COMPLETATA)
 
-### 3.1 Librerie Stilo (pacchetti NuGet, da `Kodinn.csproj`)
+### 3.1 Librerie Stilo (pacchetti NuGet)
 
 | Pacchetto | Versione | Ruolo |
 |-----------|----------|-------|
@@ -55,7 +54,7 @@ Tutti targettano **`net10.0`** → consumabili da un'app `net11.0`.
 Sono su nuget.org e **già presenti nella cache locale**
 (`%USERPROFILE%\.nuget\packages\stilo.*`).
 
-### 3.2 API di registrazione servizi (da `Kodinn/MauiProgram.cs`, righe 228-240)
+### 3.2 API di registrazione servizi
 
 ```csharp
 Stilo.Editor.ServiceRegistration.AddStiloEditor(builder.Services);
@@ -68,7 +67,7 @@ Stilo.Reports.ServiceRegistration.AddStiloReports(builder.Services);
 
 I dizionari Maestro si leggono dal pacchetto: `wwwroot/_content/Stilo.Maestro/dictionaries/{code}.dix`.
 
-### 3.3 Componenti Razor (da `Kodinn/Components/Pages/*.razor`)
+### 3.3 Componenti Razor
 
 - **Writer**: `StiloEditor` (`Stilo.Editor.Components`) — opzioni `EditorOptions`/`RibbonOptions` (`Stilo.Editor.Models`), convertitori `DocxToHtmlConverter`/`PdfToHtmlConverter` (`Stilo.Documents.Converters`).
 - **Calc / Presentazioni / Pdf**: `StiloCalc`, `StiloPresentation`, `StiloPdf` — ribbon condiviso `StiloRibbonOptions`/`StiloRibbonItem` (`Stilo.Theme.Ribbon`).
@@ -351,20 +350,6 @@ Stilo.Office/
 ### ☐ Fase 9 — Test estremi
 - [ ] Aprire/salvare ogni formato di §3.4 su ogni OS.
 - [ ] Associazioni: doppio clic su ogni estensione apre Stilo Office.
-
----
-
-## 6. Riferimenti in Kodinn (esempio di integrazione)
-
-| Cosa | File |
-|------|------|
-| Registrazione servizi Stilo | `Kodinn/MauiProgram.cs` (righe ~228-240) |
-| Writer (`StiloEditor`, ribbon, convertitori) | `Kodinn/Components/Pages/CoWork.razor` |
-| Calc/Pdf/Presentazioni (`StiloCalc`…) | `Kodinn/Components/Pages/CoWorkOfficeArea.razor` |
-| Apri/salva, formati, estensioni | `Kodinn/Kodinn.Framework/Services/Documents/CoWorkDocumentService.cs` |
-| Gestione file Calc/Ppt/Pdf | `Kodinn/Kodinn.Framework/Services/Documents/CoWorkOfficeService.cs` |
-| Template da file | `Kodinn/Kodinn.Framework/Services/Documents/OfficeTemplates.cs` |
-| Versioni pacchetti Stilo | `Kodinn/Kodinn.csproj` (righe 224-234) |
 
 ---
 
