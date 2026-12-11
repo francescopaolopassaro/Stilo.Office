@@ -4,13 +4,13 @@
 
 ![Stilo Banner](/assets/StiloNero.png)
 
-Stilo Office is a **lightweight, elegant and free** office suite: write, calculate, present and read PDFs in a single window, each document in its own tab. It is built with **Avalonia** (.NET 11) and reuses the **Stilo** components (Writer, Calc, Presentations, Pdf), hosted in a WebView as Blazor pages.
+Stilo Office is a **lightweight, elegant and free** office suite: write, calculate, present, draw diagrams and read PDFs in a single window, each document in its own tab. It is built with **Avalonia** (.NET 11) and reuses the **Stilo** components (Writer, Calc, Presentations, Pdf, Diagrams), hosted in a WebView as Blazor pages.
 
 > ⚠️ **Version 0.1.0 beta** — under active development; expect bugs and breaking changes.
 
 ## Features
 
-- **Four modules in one executable**: Writer (documents, Markdown, HTML, DOCX, PDF), Calc (formulas, multiple sheets, XLSX/CSV/TSV), Presentations (PPTX) and Pdf (reading and annotations).
+- **Five modules in one executable**: Writer (documents, Markdown, HTML, DOCX, PDF), Calc (formulas, multiple sheets, XLSX/CSV/TSV), Presentations (PPTX), Pdf (reading and annotations) and Diagrams (Visio VSDX/VSD/VDX and Mermaid).
 - **Several documents at once**: one tab per document, unsaved-changes indicator, recent files.
 - **Light theme** with gold accents, designed to feel modern and calm.
 - **6 languages** — English, Italiano, Français, Deutsch, Español, Português — applied to both the shell and the components. A first-run wizard lets you choose the language and file associations.

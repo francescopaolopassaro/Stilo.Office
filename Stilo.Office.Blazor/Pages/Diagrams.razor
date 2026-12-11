@@ -1,0 +1,123 @@
+@using Stilo.Diagrams.Components
+@using Stilo.Theme.Ribbon
+@using Stilo.Office.Blazor.Documents
+@using Stilo.Office.Core
+
+@* Modulo Diagrammi: StiloDiagrams sui byte del file aperto nella sessione (VSDX, VSD, VDX, Mermaid, SDI). *@
+<div class="so-module">
+    <div class="so-fill">
+        @if (!string.IsNullOrEmpty(_status))
+        {
+            <span class="so-status so-toast">@_status</span>
+        }
+        @if (_opening)
+        {
+            <Throbber />
+        }
+        <StiloDiagrams @ref="_comp"
+                       Value="@_doc.Bytes"
+                       FileName="@_doc.FileName"
+                       Height="100%"
+                       OnSave="OnSave"
+                       OnModified="OnModified"
+                       Ribbon="_ribbon"
+                       ShowThemeButton="false"
+                       ShowLanguageSelector="false"
+                       ShowAccessibilityButton="false"
+                       DarkMode="false"
+                       @key="_doc.Bytes" />
+    </div>
+</div>
+
+@code {
+    [Parameter] public OfficeSession Session { get; set; } = default!;
+
+    private static readonly string[] SaveExts = [".vsdx", ".mmd", ".mermaid", ".sdi"];
+
+    private DiagramDoc _doc = new();
+    private StiloDiagrams? _comp;
+    private string? _status;
+    private bool _opening;
+
+    private readonly StiloRibbonOptions _ribbon = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Session.Document is not DiagramDoc doc)
+        {
+            doc = new DiagramDoc { FileName = "Diagram.vsdx" };
+            Session.Document = doc;
+        }
+        _doc = doc;
+        _doc.Snapshot = ext => _comp?.GetBytes(ext) ?? [];
+
+        if (!doc.Loaded)
+        {
+            doc.Loaded = true;
+            if (Session.Path is { } path)
+            {
+                _status = Loc.T("status.opening", Path.GetFileName(path));
+                _opening = true;
+                try
+                {
+                    var file = path;
+                    doc.Bytes = await Task.Run(() => File.ReadAllBytes(file));
+                    var ext = FileFormats.ExtensionOf(file);
+                    // Il componente salva nel formato indicato dall'estensione: i formati di sola lettura (.vsd, .vdx) diventano .vsdx.
+                    doc.FileName = SaveExts.Contains(ext) ? Path.GetFileName(file) : Path.GetFileNameWithoutExtension(file) + ".vsdx";
+                    _status = null;
+                }
+                catch (Exception ex)
+                {
+                    _status = Loc.T("status.openfail", ex.Message);
+                }
+                _opening = false;
+            }
+        }
+    }
+
+    private void OnModified()
+    {
+        if (Session.IsDirty) return;
+        Session.IsDirty = true;
+        OfficeShellState.Instance.NotifyChanged();
+    }
+
+    private async Task OnSave(byte[] bytes)
+    {
+        try
+        {
+            var path = Session.Path;
+            var ext = FileFormats.ExtensionOf(path ?? "");
+            var reuse = path is not null && SaveExts.Contains(ext);
+            if (!reuse)
+            {
+                var suggested = Path.GetFileNameWithoutExtension(path ?? "diagramma") + ".vsdx";
+                path = await NativeBridge.SaveFileAsync(suggested, ".vsdx");
+                if (path is null)
+                {
+                    _status = Loc.T("status.cancelled");
+                    return;
+                }
+                bytes = _comp?.GetBytes(FileFormats.ExtensionOf(path)) ?? bytes;
+            }
+
+            var target = path!;
+            await Task.Run(() => DocumentIO.WriteFile(target, bytes));
+
+            if (!string.Equals(Session.Path, target, StringComparison.OrdinalIgnoreCase))
+            {
+                Session.Path = target;
+                Session.Title = Path.GetFileName(target)!;
+                _doc.FileName = Path.GetFileName(target);
+                OfficeShellState.Instance.NotifyChanged();
+            }
+            Session.IsDirty = false;
+            _status = Loc.T("status.saved", Path.GetFileName(target));
+        }
+        catch (Exception ex)
+        {
+            _status = Loc.T("status.savefail", ex.Message);
+        }
+    }
+}

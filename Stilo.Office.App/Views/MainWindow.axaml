@@ -403,6 +403,21 @@
                         <TextBlock Text="Pdf" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
                     </StackPanel>
                 </Button>
+
+                <Button x:Name="RailDiagrams"
+                        Classes="rail"
+                        Tag="Diagrams"
+                        ToolTip.Tip="{sys:T mod.diagrams}"
+                        Click="OnRailModuleClick">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Width="20"
+                          Height="20"
+                          Stretch="Uniform"
+                          Fill="Transparent"
+                          Data="M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4" />
+                        <TextBlock Text="{sys:T mod.diagrams}" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Border>
 

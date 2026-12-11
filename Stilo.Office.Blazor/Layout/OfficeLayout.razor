@@ -23,6 +23,9 @@
         case OfficeModule.Pdf:
             <Pdf Session="@session" @key="@(session.Id + Loc.Instance.Code)" />
             break;
+        case OfficeModule.Diagrams:
+            <Diagrams Session="@session" @key="@(session.Id + Loc.Instance.Code)" />
+            break;
     }
 }
 else
@@ -37,6 +40,7 @@ else
     {
         ".docx", ".dotx", ".html", ".htm", ".md", ".markdown", ".txt",
         ".xlsx", ".xlsm", ".xltx", ".csv", ".tsv", ".pptx", ".potx", ".pdf",
+        ".vsdx", ".vsd", ".vdx", ".vssx", ".vstx", ".mmd", ".mermaid", ".sdi",
     };
 
     private DotNetObjectReference<OfficeLayout>? _self;

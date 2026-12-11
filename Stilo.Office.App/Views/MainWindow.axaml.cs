@@ -371,6 +371,22 @@ public partial class MainWindow : Window
                     await Task.Run(() => DocumentIO.WriteFile(target, bytes));
                     break;
                 }
+                case OfficeModule.Diagrams:
+                {
+                    if ((session.Document as DiagramDoc)?.Snapshot is not { } snapshot) return false;
+                    bool reuse = !forceSaveAs && path is not null && ext is ".vsdx" or ".mmd" or ".mermaid" or ".sdi";
+                    if (!reuse)
+                    {
+                        path = await PickSaveFileAsync(
+                            Path.GetFileNameWithoutExtension(path ?? "diagramma") + ".vsdx", [".vsdx", ".mmd", ".sdi"]);
+                        if (path is null) return false;
+                    }
+                    var target = path!;
+                    var targetExt = FileFormats.ExtensionOf(target);
+                    var bytes = await Task.Run(() => snapshot(targetExt));
+                    await Task.Run(() => DocumentIO.WriteFile(target, bytes));
+                    break;
+                }
                 default:
                     return false;
             }
@@ -471,6 +487,7 @@ public partial class MainWindow : Window
         RailCalc.Classes.Set("active", active?.Module == OfficeModule.Calc);
         RailPresentations.Classes.Set("active", active?.Module == OfficeModule.Presentations);
         RailPdf.Classes.Set("active", active?.Module == OfficeModule.Pdf);
+        RailDiagrams.Classes.Set("active", active?.Module == OfficeModule.Diagrams);
 
         Title = active is null ? "Stilo Office" : active.Title + " — Stilo Office";
     }

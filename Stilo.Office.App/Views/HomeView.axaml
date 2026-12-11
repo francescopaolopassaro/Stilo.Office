@@ -93,6 +93,7 @@
         <Style Selector="Border.ico-writer"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#D9B25F" Offset="0" /><GradientStop Color="#9C7434" Offset="1" /></LinearGradientBrush></Setter></Style>
         <Style Selector="Border.ico-calc"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#7FB69A" Offset="0" /><GradientStop Color="#2F7A5C" Offset="1" /></LinearGradientBrush></Setter></Style>
         <Style Selector="Border.ico-presentations"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#E7A66A" Offset="0" /><GradientStop Color="#B4602A" Offset="1" /></LinearGradientBrush></Setter></Style>
+        <Style Selector="Border.ico-diagrams"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#B79BF0" Offset="0" /><GradientStop Color="#6D3FD6" Offset="1" /></LinearGradientBrush></Setter></Style>
         <Style Selector="Border.ico-pdf"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#D98282" Offset="0" /><GradientStop Color="#A33A3A" Offset="1" /></LinearGradientBrush></Setter></Style>
 
         <Style Selector="Button.recent">
@@ -230,6 +231,22 @@
                         <TextBlock Classes="cardtitle" Text="Pdf" />
                         <TextBlock Classes="carddesc"
                                    Text="{sys:T mod.pdf.desc}" />
+                        <TextBlock Classes="cardgo" Text="{sys:T home.go}" />
+                    </StackPanel>
+                </Button>
+                    <Button Classes="card" Tag="Diagrams" Margin="12" Click="OnCardClick">
+                    <StackPanel>
+                        <Border Classes="ico ico-diagrams">
+                            <Path Width="22"
+                                  Height="22"
+                                  Stretch="Uniform"
+                                  Fill="Transparent"
+                                  Data="M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4" />
+                        </Border>
+                        <TextBlock Classes="cardtag" Text="{sys:T tag.diagrams}" />
+                        <TextBlock Classes="cardtitle" Text="{sys:T mod.diagrams}" />
+                        <TextBlock Classes="carddesc"
+                                   Text="{sys:T mod.diagrams.desc}" />
                         <TextBlock Classes="cardgo" Text="{sys:T home.go}" />
                     </StackPanel>
                 </Button>

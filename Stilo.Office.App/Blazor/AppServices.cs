@@ -31,6 +31,7 @@ public static class AppServices
         Stilo.Calc.ServiceRegistration.AddStiloCalc(services);
         Stilo.Presentation.Ui.ServiceRegistration.AddStiloPresentation(services);
         Stilo.Pdf.ServiceRegistration.AddStiloPdf(services);
+        Stilo.Diagrams.ServiceRegistration.AddStiloDiagrams(services);
         Stilo.Reports.ServiceRegistration.AddStiloReports(services);
 
         Services = services.BuildServiceProvider();

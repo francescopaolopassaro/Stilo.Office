@@ -8,6 +8,7 @@ public enum OfficeModule
     Calc,
     Presentations,
     Pdf,
+    Diagrams,
 }
 
 /// <summary>
@@ -20,6 +21,7 @@ public static class FileFormats
     public static readonly string[] CalcExtensions = [".xlsx", ".xlsm", ".xltx", ".csv", ".tsv"];
     public static readonly string[] PresentationExtensions = [".pptx", ".potx"];
     public static readonly string[] PdfExtensions = [".pdf"];
+    public static readonly string[] DiagramsExtensions = [".vsdx", ".vsd", ".vdx", ".vssx", ".vstx", ".mmd", ".mermaid", ".sdi"];
 
     /// <summary>Tutte le estensioni da associare a Stilo Office su Windows / Linux / macOS.</summary>
     public static readonly string[] AllExtensions =
@@ -27,6 +29,7 @@ public static class FileFormats
             .Concat(CalcExtensions)
             .Concat(PresentationExtensions)
             .Concat(PdfExtensions)
+            .Concat(DiagramsExtensions)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(e => e, StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -40,6 +43,7 @@ public static class FileFormats
         ".xlsx" or ".xlsm" or ".xltx" or ".csv" or ".tsv" => OfficeModule.Calc,
         ".pptx" or ".potx" => OfficeModule.Presentations,
         ".pdf" => OfficeModule.Pdf,
+        ".vsdx" or ".vsd" or ".vdx" or ".vssx" or ".vstx" or ".mmd" or ".mermaid" or ".sdi" => OfficeModule.Diagrams,
         "" => OfficeModule.Home,
         _ => OfficeModule.Writer,
     };
@@ -54,6 +58,7 @@ public static class FileFormats
         OfficeModule.Calc => "Calc",
         OfficeModule.Presentations => "Presentazioni",
         OfficeModule.Pdf => "Pdf",
+        OfficeModule.Diagrams => "Diagrammi",
         _ => "Home",
     };
 }

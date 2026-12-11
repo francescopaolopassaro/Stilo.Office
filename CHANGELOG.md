@@ -5,6 +5,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+- **Diagrams** module (violet accent): Visio files (VSDX, VSD, VDX), Mermaid scripts and Stilo diagrams (SDI), with a gold file-type icon and file associations.
+- Home card, rail button and "New document" entry for Diagrams, in all six languages.
+
+### Changed
+- Updated to Stilo.Documents 1.4.0 and Stilo.Diagrams 1.1.1.
+
 ## [0.1.0-beta] - 2026-12-10
 
 First beta release.

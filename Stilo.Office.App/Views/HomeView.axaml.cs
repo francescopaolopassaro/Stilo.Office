@@ -35,6 +35,7 @@ public partial class HomeView : UserControl
                 ".xlsx" or ".xlsm" or ".xltx" or ".csv" or ".tsv" => ("#7FB69A", "#2F7A5C", "XLS"),
                 ".pptx" or ".potx" => ("#E7A66A", "#B4602A", "PPT"),
                 ".pdf" => ("#D98282", "#A33A3A", "PDF"),
+                ".vsdx" or ".vsd" or ".vdx" or ".vssx" or ".vstx" or ".mmd" or ".mermaid" or ".sdi" => ("#B79BF0", "#6D3FD6", "DGM"),
                 _ => ("#D9B25F", "#9C7434", ext.TrimStart('.').ToUpperInvariant() is { Length: > 0 and <= 4 } e ? e : "DOC"),
             };
 

@@ -28,6 +28,15 @@ public sealed class DeckDoc
     public bool Loaded { get; set; }
 }
 
+/// <summary>Stato vivo di un diagramma (i byte del file + nome mostrato).</summary>
+public sealed class DiagramDoc
+{
+    public Func<string, byte[]>? Snapshot { get; set; }
+    public byte[]? Bytes { get; set; }
+    public string? FileName { get; set; }
+    public bool Loaded { get; set; }
+}
+
 /// <summary>Stato vivo di un PDF (i byte del file + nome mostrato).</summary>
 public sealed class PdfDoc
 {

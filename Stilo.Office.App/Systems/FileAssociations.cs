@@ -103,6 +103,7 @@ public static class FileAssociations
         OfficeModule.Calc => "Foglio di calcolo Stilo",
         OfficeModule.Presentations => "Presentazione Stilo",
         OfficeModule.Pdf => "Documento PDF Stilo",
+        OfficeModule.Diagrams => "Diagramma Stilo",
         _ => "Documento Stilo",
     };
 
@@ -114,6 +115,10 @@ public static class FileAssociations
         ".md" or ".markdown" => "text/markdown",
         ".txt" => "text/plain",
         ".pdf" => "application/pdf",
+        ".vsdx" or ".vstx" or ".vssx" => "application/vnd.ms-visio.drawing",
+        ".vsd" or ".vdx" => "application/vnd.visio",
+        ".mmd" or ".mermaid" => "text/vnd.mermaid",
+        ".sdi" => "application/x-stilo-diagram",
         ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         ".xlsm" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.macroEnabled",
         ".xltx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
@@ -130,21 +135,24 @@ public static class FileAssociations
         OfficeModule.Calc => ProgIdPrefix + "Calc",
         OfficeModule.Presentations => ProgIdPrefix + "Presentation",
         OfficeModule.Pdf => ProgIdPrefix + "Pdf",
+        OfficeModule.Diagrams => ProgIdPrefix + "Diagrams",
         _ => ProgIdPrefix + "Writer",
     };
 
     private static readonly string[] AllProgIds =
-        [ProgIdPrefix + "Writer", ProgIdPrefix + "Calc", ProgIdPrefix + "Presentation", ProgIdPrefix + "Pdf", ProgId];
+        [ProgIdPrefix + "Writer", ProgIdPrefix + "Calc", ProgIdPrefix + "Presentation", ProgIdPrefix + "Pdf", ProgIdPrefix + "Diagrams", ProgId];
 
     private static string IconFileOf(string progId) =>
         progId == ProgIdPrefix + "Calc" ? "calc.ico" :
         progId == ProgIdPrefix + "Presentation" ? "presentation.ico" :
-        progId == ProgIdPrefix + "Pdf" ? "pdf.ico" : "writer.ico";
+        progId == ProgIdPrefix + "Pdf" ? "pdf.ico" :
+        progId == ProgIdPrefix + "Diagrams" ? "diagrams.ico" : "writer.ico";
 
     private static string FriendlyProgName(string progId) =>
         progId == ProgIdPrefix + "Calc" ? "Foglio di calcolo Stilo Office" :
         progId == ProgIdPrefix + "Presentation" ? "Presentazione Stilo Office" :
-        progId == ProgIdPrefix + "Pdf" ? "Documento PDF Stilo Office" : "Documento Stilo Office";
+        progId == ProgIdPrefix + "Pdf" ? "Documento PDF Stilo Office" :
+        progId == ProgIdPrefix + "Diagrams" ? "Diagramma Stilo Office" : "Documento Stilo Office";
 
     private static string ExePath() =>
         Environment.ProcessPath ?? throw new InvalidOperationException("Percorso dell'eseguibile sconosciuto.");
