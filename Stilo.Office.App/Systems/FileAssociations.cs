@@ -16,6 +16,9 @@ public static class FileAssociations
 {
     /// <summary>ProgID Windows (e prefisso degli identificatori macOS).</summary>
     public const string ProgId = "StiloOffice.Document";
+
+    /// <summary>Prefisso dei ProgID per modulo (StiloOffice.Writer, .Calc, .Presentation, .Pdf).</summary>
+    public const string ProgIdPrefix = "StiloOffice.";
     public const string BundlePrefix = "org.stilooffice.";
     public const string DesktopFileName = "stilo-office.desktop";
 
@@ -78,7 +81,7 @@ public static class FileAssociations
     /// <summary>Istruzioni specifiche della piattaforma, mostrate nella finestra Impostazioni.</summary>
     public static string Instructions => OperatingSystem.IsWindows()
         ? "Su Windows le associazioni vengono scritte in HKCU\\Software\\Classes (per l'utente corrente, " +
-          "senza privilegi di amministrazione): ProgID " + ProgId + " + comando \"" + ExeName() + " \\\"%1\\\"\". " +
+          "senza privilegi di amministrazione): ProgID per modulo (" + ProgIdPrefix + "Writer/Calc/Presentation/Pdf, ognuno con la propria icona) + comando \"" + ExeName() + " \\\"%1\\\"\". " +
           "Se Windows chiede con quale app aprire il file, scegli Stilo Office e spunta «Usa sempre». " +
           "Nel registro HKCU ha precedenza l'eventuale scelta già registrata in FileExts\\…\\UserChoice."
         : OperatingSystem.IsLinux()
@@ -121,6 +124,28 @@ public static class FileAssociations
         _ => "application/octet-stream",
     };
 
+    /// <summary>ProgID per modulo: ognuno ha la propria icona (DefaultIcon).</summary>
+    private static string ProgIdOf(string ext) => FileFormats.ModuleOf("x" + ext) switch
+    {
+        OfficeModule.Calc => ProgIdPrefix + "Calc",
+        OfficeModule.Presentations => ProgIdPrefix + "Presentation",
+        OfficeModule.Pdf => ProgIdPrefix + "Pdf",
+        _ => ProgIdPrefix + "Writer",
+    };
+
+    private static readonly string[] AllProgIds =
+        [ProgIdPrefix + "Writer", ProgIdPrefix + "Calc", ProgIdPrefix + "Presentation", ProgIdPrefix + "Pdf", ProgId];
+
+    private static string IconFileOf(string progId) =>
+        progId == ProgIdPrefix + "Calc" ? "calc.ico" :
+        progId == ProgIdPrefix + "Presentation" ? "presentation.ico" :
+        progId == ProgIdPrefix + "Pdf" ? "pdf.ico" : "writer.ico";
+
+    private static string FriendlyProgName(string progId) =>
+        progId == ProgIdPrefix + "Calc" ? "Foglio di calcolo Stilo Office" :
+        progId == ProgIdPrefix + "Presentation" ? "Presentazione Stilo Office" :
+        progId == ProgIdPrefix + "Pdf" ? "Documento PDF Stilo Office" : "Documento Stilo Office";
+
     private static string ExePath() =>
         Environment.ProcessPath ?? throw new InvalidOperationException("Percorso dell'eseguibile sconosciuto.");
 
@@ -132,7 +157,7 @@ public static class FileAssociations
     private static bool WindowsIsInstalled(string ext)
     {
         using var key = Registry.CurrentUser.OpenSubKey($@"Software\Classes\{ext}");
-        return string.Equals(key?.GetValue(null) as string, ProgId, StringComparison.OrdinalIgnoreCase);
+        return string.Equals(key?.GetValue(null) as string, ProgIdOf(ext), StringComparison.OrdinalIgnoreCase);
     }
 
     [SupportedOSPlatform("windows")]
@@ -142,20 +167,27 @@ public static class FileAssociations
 
         using (var classes = Registry.CurrentUser.CreateSubKey(@"Software\Classes"))
         {
-            using (var prog = classes.CreateSubKey(ProgId))
+            foreach (var progId in AllProgIds.Where(p => p != ProgId))
             {
-                prog.SetValue(null, "Documento Stilo Office");
-                prog.SetValue("FriendlyTypeName", "Documento Stilo Office");
+                using var prog = classes.CreateSubKey(progId);
+                prog.SetValue(null, FriendlyProgName(progId));
+                prog.SetValue("FriendlyTypeName", FriendlyProgName(progId));
                 using (var cmd = prog.CreateSubKey(@"shell\open\command"))
                 {
                     cmd.SetValue(null, $"\"{exe}\" \"%1\"");
                 }
+                var icon = Path.Combine(AppContext.BaseDirectory, "icons", IconFileOf(progId));
+                using var di = prog.CreateSubKey("DefaultIcon");
+                di.SetValue(null, File.Exists(icon) ? icon : exe + ",0");
             }
+
+            // Vecchio ProgID unico (versioni precedenti): rimosso.
+            try { classes.DeleteSubKeyTree(ProgId, false); } catch { /* ignora */ }
 
             foreach (var ext in FileFormats.AllExtensions)
             {
                 using var key = classes.CreateSubKey(ext);
-                key.SetValue(null, ProgId);
+                key.SetValue(null, ProgIdOf(ext));
                 key.SetValue("Content Type", MimeOf(ext));
             }
         }
@@ -167,7 +199,7 @@ public static class FileAssociations
             {
                 using var with = Registry.CurrentUser.CreateSubKey(
                     $@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{ext}\OpenWithProgids");
-                with.SetValue(ProgId, Array.Empty<byte>());
+                with.SetValue(ProgIdOf(ext), Array.Empty<byte>());
             }
             catch { /* opzionale */ }
         }
@@ -187,15 +219,19 @@ public static class FileAssociations
                 {
                     using var key = classes.OpenSubKey(ext, writable: true);
                     if (key is null) continue;
-                    if (string.Equals(key.GetValue(null) as string, ProgId, StringComparison.OrdinalIgnoreCase))
+                    var cur = key.GetValue(null) as string;
+                    if (cur is not null && AllProgIds.Contains(cur, StringComparer.OrdinalIgnoreCase))
                     {
                         key.Close();
                         classes.DeleteSubKey(ext, false);
                     }
                 }
 
-                try { classes.DeleteSubKeyTree(ProgId, false); }
-                catch { /* ignora */ }
+                foreach (var progId in AllProgIds)
+                {
+                    try { classes.DeleteSubKeyTree(progId, false); }
+                    catch { /* ignora */ }
+                }
             }
         }
 
@@ -205,7 +241,8 @@ public static class FileAssociations
             {
                 using var with = Registry.CurrentUser.OpenSubKey(
                     $@"Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\{ext}\OpenWithProgids", writable: true);
-                with?.DeleteValue(ProgId, false);
+                if (with is null) continue;
+                foreach (var progId in AllProgIds) with.DeleteValue(progId, false);
             }
             catch { /* opzionale */ }
         }

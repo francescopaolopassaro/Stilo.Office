@@ -41,6 +41,8 @@
 
   <!-- Il SDK "piano" non copia wwwroot in output: il nostro server HTTP lo serve da disco. -->
   <ItemGroup>
+    <!-- Icone per tipo di file: il registro di Windows (DefaultIcon) punta a questi .ico accanto all'eseguibile. -->
+    <None Include="Assets\icons\*.ico" Link="icons\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <None Update="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
     <!-- Testi i18n in Pkl (Locale.pkl = schema, <lingua>.pkl = traduzioni): letti a runtime da PklNet / lettore integrato. -->
     <None Include="locales\**\*.pkl" CopyToOutputDirectory="PreserveNewest" />
