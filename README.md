@@ -8,6 +8,16 @@ Stilo Office is a **lightweight, elegant and free** office suite: write, calcula
 
 > ⚠️ **Version 0.1.0 beta** — under active development; expect bugs and breaking changes.
 
+## Screenshots
+
+| Home | Writer |
+|---|---|
+| ![Home](assets/screenshots/home.png) | ![Writer](assets/screenshots/writer.png) |
+
+| Calc | Images |
+|---|---|
+| ![Calc](assets/screenshots/calc-office.png) | ![Images](assets/screenshots/images.png) |
+
 ## Features
 
 - **Five modules in one executable**: Writer (documents, Markdown, HTML, DOCX, PDF), Calc (formulas, multiple sheets, XLSX/CSV/TSV), Presentations (PPTX), Pdf (reading and annotations) and Diagrams (Visio VSDX/VSD/VDX and Mermaid).
@@ -16,6 +26,9 @@ Stilo Office is a **lightweight, elegant and free** office suite: write, calcula
 - **6 languages** — English, Italiano, Français, Deutsch, Español, Português — applied to both the shell and the components. A first-run wizard lets you choose the language and file associations.
 - **File associations** for Windows, Linux and macOS: double-clicking a `.docx`, `.xlsx`, `.pptx`, `.pdf`… opens Stilo Office in the right module.
 - **Printing** is handled by the Stilo components.
+- **Images module** (native Avalonia): layers and groups, masks, blend modes, Paint-style brushes, shapes, selections, magic eraser and background removal, text, adjustments and filters, smart objects, CMYK proof, direct printing and PDF export.
+- **MCP server for AI assistants** (off by default): lets Claude and other MCP clients drive Stilo Office with a token, per-category permissions, allowed folders and a call log. A setup wizard checks the port and firewall before the first start. See [MCP server](#mcp-server).
+- **Installers** for Windows, Linux and macOS built with Velopack.
 
 ## Requirements
 
