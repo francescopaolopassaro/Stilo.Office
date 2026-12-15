@@ -18,6 +18,10 @@ Stilo Office is a **lightweight, elegant and free** office suite: write, calcula
 |---|---|
 | ![Calc](assets/screenshots/calc-office.png) | ![Images](assets/screenshots/images.png) |
 
+| Slides | Pdf |
+|---|---|
+| ![Slides](assets/screenshots/slides-office.jpg) | ![Pdf](assets/screenshots/pdf-office.jpg) |
+
 ## Features
 
 - **Five modules in one executable**: Writer (documents, Markdown, HTML, DOCX, PDF), Calc (formulas, multiple sheets, XLSX/CSV/TSV), Presentations (PPTX), Pdf (reading and annotations) and Diagrams (Visio VSDX/VSD/VDX and Mermaid).
