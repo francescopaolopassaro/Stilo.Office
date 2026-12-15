@@ -142,7 +142,7 @@ try {
 
         if ($Upload) {
             $up = @($osSel, 'upload', 'github', '--repoUrl', $RepoUrl, '--token', $Token, '--channel', $rid, '--outputDir', $OutputDir,
-                    '--releaseName', "$title $Version", '--tag', "v$Version", '--publish')
+                    '--releaseName', "$title $Version", '--tag', "v$Version", '--publish', '--merge')
             if ($Prerelease) { $up += '--pre' }
             & dotnet @vpk @up
             if ($LASTEXITCODE -ne 0) { throw "vpk upload non riuscito per $rid." }
