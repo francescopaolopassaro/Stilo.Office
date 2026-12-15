@@ -1,0 +1,400 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="using:Stilo.Office.App.Systems"
+             xmlns:local="using:Stilo.Office.App.Views.Images"
+             x:Class="Stilo.Office.App.Views.Images.ImageEditorView"
+             Focusable="True">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </UserControl.Styles>
+
+    <DockPanel Background="{DynamicResource IeBackdrop}">
+
+        <!-- Barra superiore: menu a sinistra, annulla/ripeti e zoom a destra -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource IeSurface}" BorderBrush="{DynamicResource IeLine}"
+                BorderThickness="0,0,0,1" Padding="10,4">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                    <Button Classes="ie" Click="OnPreviewPrint" ToolTip.Tip="{sys:T img.print.preview}"><Path Classes="ico" Data="{StaticResource IconPreview}" /></Button>
+                    <Button Classes="ie" Click="OnQuickPrint" ToolTip.Tip="{sys:T img.print.quick}"><Path Classes="ico" Data="{StaticResource IconPrint}" /></Button>
+                    <Border Classes="divider" Width="1" Height="22" Margin="8,0" />
+                    <Button x:Name="UndoBtn" Classes="ie" Click="OnUndo" ToolTip.Tip="{sys:T img.act.undo}"><Path Classes="ico" Data="{StaticResource IconUndo}" /></Button>
+                    <Button x:Name="RedoBtn" Classes="ie" Click="OnRedo" ToolTip.Tip="{sys:T img.act.redo}"><Path Classes="ico" Data="{StaticResource IconRedo}" /></Button>
+                    <Border Classes="divider" Width="1" Height="22" Margin="8,0" />
+                    <Button Classes="ie" Click="OnZoomOut" ToolTip.Tip="{sys:T img.zoom.out}"><Path Classes="ico" Data="{StaticResource IconZoomOut}" /></Button>
+                    <TextBlock x:Name="ZoomText" FontSize="11.5" MinWidth="46" TextAlignment="Right" VerticalAlignment="Center" Foreground="{DynamicResource IeMuted}" />
+                    <Button Classes="ie" Click="OnZoomIn" ToolTip.Tip="{sys:T img.zoom.in}"><Path Classes="ico" Data="{StaticResource IconZoomIn}" /></Button>
+                    <Button Classes="ie" Content="{sys:T img.zoom.fit}" Click="OnZoomFit" />
+                    <Button Classes="ie" Content="100%" Click="OnZoomActual" />
+                </StackPanel>
+
+                <Menu VerticalAlignment="Center">
+                    <MenuItem Header="{sys:T img.menu.edit}">
+                        <MenuItem Header="{sys:T img.print.menu}" Tag="print" Click="OnMenu" InputGesture="Ctrl+P" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.e.undo}" Tag="undo" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.e.redo}" Tag="redo" Click="OnMenu" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.e.cut}" Tag="cut" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.e.copy}" Tag="copy" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.e.copymerged}" Tag="copymerged" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.e.paste}" Tag="paste" Click="OnMenu" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.sel.clear}" Tag="clear" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.sel.fillfg}" Tag="fillfg" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.cafill}" Tag="cafill" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.sel.fillbg}" Tag="fillbg" Click="OnMenu" />
+                    </MenuItem>
+                    <MenuItem Header="{sys:T img.menu.image}">
+                        <MenuItem Header="{sys:T img.g.rot.cw}" Tag="rotcw" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.g.rot.ccw}" Tag="rotccw" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.g.rot180}" Tag="rot180" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.g.flip.h}" Tag="fliph" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.g.flip.v}" Tag="flipv" Click="OnMenu" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.g.resize}" Tag="resize" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.g.canvas}" Tag="canvas" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.g.crop}" Tag="crop" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.g.trim}" Tag="trim" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.g.flatten}" Tag="flatten" Click="OnMenu" />
+                    </MenuItem>
+                    <MenuItem Header="{sys:T img.menu.layer}">
+                        <MenuItem Header="{sys:T img.layer.new}" Tag="layernew" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.dup}" Tag="layerdup" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.delete}" Tag="layerdel" Click="OnMenu" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.layer.copy}" Tag="layercopy" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.paste}" Tag="layerpaste" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.viacopy}" Tag="viacopy" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.viacut}" Tag="viacut" Click="OnMenu" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.layer.flip.h}" Tag="lflipH" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.flip.v}" Tag="lflipV" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.clear}" Tag="lclear" Click="OnMenu" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.layer.mergedown}" Tag="mergedown" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.mergevisible}" Tag="mergevisible" Click="OnMenu" />
+                    <MenuItem Header="{sys:T img.channels}">
+                        <MenuItem Header="{sys:T img.ch.sel.red}" Tag="chsel:0" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.sel.green}" Tag="chsel:1" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.sel.blue}" Tag="chsel:2" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.sel.alpha}" Tag="chsel:3" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.sel.lum}" Tag="chsel:4" Click="OnMenu" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.ch.layer.red}" Tag="chlayer:0" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.layer.green}" Tag="chlayer:1" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.layer.blue}" Tag="chlayer:2" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.layer.alpha}" Tag="chlayer:3" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.layer.lum}" Tag="chlayer:4" Click="OnMenu" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.ch.swaprg}" Tag="chswap:0:1" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.swaprb}" Tag="chswap:0:2" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.swapgb}" Tag="chswap:1:2" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.ch.lumalpha}" Tag="chlumalpha" Click="OnMenu" />
+                    </MenuItem>
+                        <MenuItem x:Name="AdjLayerMenu" Header="{sys:T img.adj.layer.new}" />
+                        <MenuItem Header="{sys:T img.clip}" Tag="clip" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.group}" Tag="group" Click="OnMenu" InputGesture="Ctrl+G" />
+                        <MenuItem Header="{sys:T img.layer.ungroup}" Tag="ungroup" Click="OnMenu" InputGesture="Ctrl+Shift+G" />
+                        <MenuItem Header="{sys:T img.removebg}" Tag="removebg" Click="OnMenu" />
+                <MenuItem Header="{sys:T img.smart.convert}" Tag="smartconv" Click="OnMenu" />
+                        <MenuItem x:Name="SmartFiltMenu" Header="{sys:T img.smart.filters}" />
+                        <MenuItem Header="{sys:T img.smart.raster}" Tag="smartras" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.adj.transform}" Tag="transform" Click="OnMenu" InputGesture="Ctrl+T" />
+                        <MenuItem Header="{sys:T img.adj.transform.num}" Tag="transformnum" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.layer.style}" Tag="style" Click="OnMenu" />
+                    </MenuItem>
+                    <MenuItem Header="{sys:T img.menu.view}">
+                        <MenuItem Header="{sys:T img.view.rulers}" Tag="viewrulers" Click="OnMenu" ToggleType="CheckBox" InputGesture="Ctrl+R" />
+                        <MenuItem Header="{sys:T img.view.grid}" Tag="viewgrid" Click="OnMenu" ToggleType="CheckBox" />
+                        <MenuItem Header="{sys:T img.view.snap}" Tag="viewsnap" Click="OnMenu" ToggleType="CheckBox" IsChecked="True" />
+                        <MenuItem Header="{sys:T img.view.guide.h}" Tag="guideh" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.view.guide.v}" Tag="guidev" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.view.guide.clear}" Tag="guideclear" Click="OnMenu" />
+                    </MenuItem>
+                    <MenuItem Header="{sys:T img.menu.select}">
+                        <MenuItem Header="{sys:T img.sel.all}" Tag="selall" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.sel.none}" Tag="selnone" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.sel.invert}" Tag="selinvert" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.sel.grow}">
+                            <MenuItem Header="8" Tag="selgrow:8" Click="OnMenu" />
+                            <MenuItem Header="16" Tag="selgrow:16" Click="OnMenu" />
+                            <MenuItem Header="32" Tag="selgrow:32" Click="OnMenu" />
+                            <MenuItem Header="64" Tag="selgrow:64" Click="OnMenu" />
+                        </MenuItem>
+                        <MenuItem Header="{sys:T img.sel.similar}">
+                            <MenuItem Header="8" Tag="selsimilar:8" Click="OnMenu" />
+                            <MenuItem Header="16" Tag="selsimilar:16" Click="OnMenu" />
+                            <MenuItem Header="32" Tag="selsimilar:32" Click="OnMenu" />
+                            <MenuItem Header="64" Tag="selsimilar:64" Click="OnMenu" />
+                        </MenuItem>
+                        <MenuItem Header="{sys:T img.sel.range}">
+                            <MenuItem Header="8" Tag="selrange:8" Click="OnMenu" />
+                            <MenuItem Header="16" Tag="selrange:16" Click="OnMenu" />
+                            <MenuItem Header="32" Tag="selrange:32" Click="OnMenu" />
+                            <MenuItem Header="64" Tag="selrange:64" Click="OnMenu" />
+                        </MenuItem>
+                        <MenuItem Header="{sys:T img.sel.makepath}" Tag="selpath" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.sel.subject}" Tag="selsubject" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.sel.sky}" Tag="selsky" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.sel.layerpx}" Tag="sellayer" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.quickmask}" Tag="quickmask" Click="OnMenu" InputGesture="Shift+Q" />
+                        <MenuItem Header="{sys:T img.seltransform}" Tag="seltransform" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.refine}" Tag="refine" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.sel.save}" Tag="selsave" Click="OnMenu" />
+                        <MenuItem x:Name="SelLoadMenu" Header="{sys:T img.sel.load}" />
+                        <MenuItem Header="{sys:T img.sel.crop}" Tag="crop" Click="OnMenu" />
+                        <Separator />
+                        <MenuItem Header="{sys:T img.sel.expand}">
+                            <MenuItem Header="1 px" Tag="selmod:Expand:1" Click="OnMenu" />
+                            <MenuItem Header="2 px" Tag="selmod:Expand:2" Click="OnMenu" />
+                            <MenuItem Header="5 px" Tag="selmod:Expand:5" Click="OnMenu" />
+                            <MenuItem Header="10 px" Tag="selmod:Expand:10" Click="OnMenu" />
+                            <MenuItem Header="20 px" Tag="selmod:Expand:20" Click="OnMenu" />
+                        </MenuItem>
+                        <MenuItem Header="{sys:T img.sel.contract}">
+                            <MenuItem Header="1 px" Tag="selmod:Contract:1" Click="OnMenu" />
+                            <MenuItem Header="2 px" Tag="selmod:Contract:2" Click="OnMenu" />
+                            <MenuItem Header="5 px" Tag="selmod:Contract:5" Click="OnMenu" />
+                            <MenuItem Header="10 px" Tag="selmod:Contract:10" Click="OnMenu" />
+                            <MenuItem Header="20 px" Tag="selmod:Contract:20" Click="OnMenu" />
+                        </MenuItem>
+                        <MenuItem Header="{sys:T img.sel.feather}">
+                            <MenuItem Header="1 px" Tag="selmod:Feather:1" Click="OnMenu" />
+                            <MenuItem Header="2 px" Tag="selmod:Feather:2" Click="OnMenu" />
+                            <MenuItem Header="5 px" Tag="selmod:Feather:5" Click="OnMenu" />
+                            <MenuItem Header="10 px" Tag="selmod:Feather:10" Click="OnMenu" />
+                            <MenuItem Header="20 px" Tag="selmod:Feather:20" Click="OnMenu" />
+                        </MenuItem>
+                        <MenuItem Header="{sys:T img.sel.smooth}">
+                            <MenuItem Header="1 px" Tag="selmod:Smooth:1" Click="OnMenu" />
+                            <MenuItem Header="2 px" Tag="selmod:Smooth:2" Click="OnMenu" />
+                            <MenuItem Header="5 px" Tag="selmod:Smooth:5" Click="OnMenu" />
+                            <MenuItem Header="10 px" Tag="selmod:Smooth:10" Click="OnMenu" />
+                            <MenuItem Header="20 px" Tag="selmod:Smooth:20" Click="OnMenu" />
+                        </MenuItem>
+                        <MenuItem Header="{sys:T img.sel.border}">
+                            <MenuItem Header="1 px" Tag="selmod:Border:1" Click="OnMenu" />
+                            <MenuItem Header="2 px" Tag="selmod:Border:2" Click="OnMenu" />
+                            <MenuItem Header="5 px" Tag="selmod:Border:5" Click="OnMenu" />
+                            <MenuItem Header="10 px" Tag="selmod:Border:10" Click="OnMenu" />
+                            <MenuItem Header="20 px" Tag="selmod:Border:20" Click="OnMenu" />
+                        </MenuItem>
+                    </MenuItem>
+                    <MenuItem x:Name="AdjustMenu" Header="{sys:T img.menu.adjust}" />
+                    <MenuItem x:Name="FilterMenu" Header="{sys:T img.menu.filters}" />
+                </Menu>
+            </DockPanel>
+        </Border>
+
+        <!-- Barra delle opzioni: i campi dipendono dallo strumento attivo -->
+        <!-- Strumenti di selezione e testo: striscia orizzontale sotto il menu -->
+        <Border x:Name="TopTools" DockPanel.Dock="Top" Background="{DynamicResource IeSurface}" BorderBrush="{DynamicResource IeLine}" BorderThickness="0,0,0,1" Padding="10,3">
+            <StackPanel x:Name="ToolBoxTop" Orientation="Horizontal" Spacing="3">
+                <Button Classes="ie tool" Tag="Move" Click="OnTool" ToolTip.Tip="{sys:T img.tool.move}"><Panel><Path Classes="ico acc" Data="{StaticResource IconMoveA}" /><Path Classes="ico" Data="{StaticResource IconMove}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Crop" Click="OnTool" ToolTip.Tip="{sys:T img.tool.crop}"><Panel><Path Classes="ico acc" Data="{StaticResource IconCropA}" /><Path Classes="ico" Data="{StaticResource IconCrop}" /></Panel></Button>
+                <Button x:Name="SelectBtn" Classes="ie tool" Tag="RectSelect" Click="OnTool" ToolTip.Tip="{sys:T img.tool.select}"><Panel><Path Classes="ico acc" Data="{StaticResource IconSelectA}" /><Path Classes="ico" Data="{StaticResource IconSelect}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="MagicWand" Click="OnTool" ToolTip.Tip="{sys:T img.tool.wand}"><Panel><Path Classes="ico acc" Data="{StaticResource IconWandA}" /><Path Classes="ico" Data="{StaticResource IconWand}" /></Panel></Button>
+                <Border Classes="divider" Width="1" Height="22" Margin="6,0" />
+                <Button x:Name="TextBtn" Classes="ie tool" Tag="Text" Click="OnTool" ToolTip.Tip="{sys:T img.tool.text}"><Panel><Path Classes="ico acc" Data="{StaticResource IconTextA}" /><Path Classes="ico" Data="{StaticResource IconText}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Line" Click="OnTool" ToolTip.Tip="{sys:T img.tool.line}"><Panel><Path Classes="ico acc" Data="{StaticResource IconLineA}" /><Path Classes="ico" Data="{StaticResource IconLine}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Pen" Click="OnTool" ToolTip.Tip="{sys:T img.tool.pen}"><Path Classes="ico" Data="M12 3l4.5 8.5L12 21 7.5 11.5z M12 11.5v2.5" /></Button>
+                <Button x:Name="ShapeBtn" Classes="ie tool" Tag="Shape" Click="OnTool" ToolTip.Tip="{sys:T img.tool.shape}"><Panel><Path Classes="ico acc" Data="{StaticResource IconRectA}" /><Path Classes="ico" Data="{StaticResource IconRect}" /></Panel></Button>
+                <Border Classes="divider" Width="1" Height="22" Margin="6,0" />
+                <Button Classes="ie tool" Tag="Pan" Click="OnTool" ToolTip.Tip="{sys:T img.tool.pan}"><Panel><Path Classes="ico acc" Data="{StaticResource IconPanA}" /><Path Classes="ico" Data="{StaticResource IconPan}" /></Panel></Button>
+            </StackPanel>
+        </Border>
+
+        <Border x:Name="OptionsBar" DockPanel.Dock="Top" Classes="panel" Margin="12,10,12,0" Padding="10,7" MinHeight="44" IsVisible="False" HorizontalAlignment="Left" MaxWidth="1240" CornerRadius="14">
+            <WrapPanel x:Name="OptionsPanel" Orientation="Horizontal" ItemSpacing="10" LineSpacing="8" VerticalAlignment="Center">
+                <local:OptionSlider x:Name="SizeOpt" Label="{sys:T img.size}" Minimum="1" Maximum="200" Value="12" Suffix=" px" />
+                <local:OptionSlider x:Name="HardnessOpt" Label="{sys:T img.hardness}" Minimum="0" Maximum="100" Value="80" Suffix="%" />
+                <local:OptionSlider x:Name="OpacityOpt" Label="{sys:T img.opacity.l}" Minimum="1" Maximum="100" Value="100" Suffix="%" />
+                <local:OptionSlider x:Name="ToleranceOpt" Label="{sys:T img.tolerance}" Minimum="0" Maximum="128" Value="24" />
+                <!-- Testo: gruppi a capsula -->
+                <Border Tag="txt" Classes="group" IsVisible="False">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <ComboBox x:Name="FontOpt" Width="190" MinHeight="30" FontSize="12.5" MaxDropDownHeight="340" BorderThickness="0" Background="Transparent" ToolTip.Tip="{sys:T img.text.font}" />
+                        <Border Classes="vsep" />
+                        <NumericUpDown x:Name="FontSizeOpt" Minimum="4" Maximum="900" Value="48" FormatString="0" Width="120" MinHeight="30" BorderThickness="0" Background="Transparent" ToolTip.Tip="{sys:T img.text.size}" />
+                    </StackPanel>
+                </Border>
+                <Border Tag="txt" Classes="group" IsVisible="False">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <ToggleButton x:Name="BoldOpt" Classes="seg" Content="B" FontWeight="Bold" ToolTip.Tip="{sys:T img.text.bold}" />
+                        <ToggleButton x:Name="ItalicOpt" Classes="seg" Content="I" FontStyle="Italic" ToolTip.Tip="{sys:T img.text.italic}" />
+                        <ToggleButton x:Name="UnderlineOpt" Classes="seg" ToolTip.Tip="{sys:T img.text.underline}"><TextBlock Text="U" TextDecorations="Underline" /></ToggleButton>
+                        <ToggleButton x:Name="StrikeOpt" Classes="seg" ToolTip.Tip="{sys:T img.text.strike}"><TextBlock Text="S" TextDecorations="Strikethrough" /></ToggleButton>
+                        <ToggleButton x:Name="CapsOpt" Classes="seg" Content="Aa" FontSize="12" ToolTip.Tip="{sys:T img.text.caps}" />
+                    </StackPanel>
+                </Border>
+                <Border Tag="txt" Classes="group" IsVisible="False">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <ToggleButton x:Name="AlignL" Classes="seg" ToolTip.Tip="{sys:T img.text.left}"><Path Classes="ico" Width="16" Height="16" Data="M4 6h16 M4 10h10 M4 14h16 M4 18h10" /></ToggleButton>
+                        <ToggleButton x:Name="AlignC" Classes="seg" ToolTip.Tip="{sys:T img.text.centerA}"><Path Classes="ico" Width="16" Height="16" Data="M4 6h16 M7 10h10 M4 14h16 M7 18h10" /></ToggleButton>
+                        <ToggleButton x:Name="AlignR" Classes="seg" ToolTip.Tip="{sys:T img.text.right}"><Path Classes="ico" Width="16" Height="16" Data="M4 6h16 M10 10h10 M4 14h16 M10 18h10" /></ToggleButton>
+                        <ToggleButton x:Name="AlignJ" Classes="seg" ToolTip.Tip="{sys:T img.text.justify}"><Path Classes="ico" Width="16" Height="16" Data="M4 6h16 M4 10h16 M4 14h16 M4 18h16" /></ToggleButton>
+                    </StackPanel>
+                </Border>
+                <Border Tag="txt" Classes="group" IsVisible="False" Padding="10,3">
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <CheckBox x:Name="OutlineOpt" Content="{sys:T img.text.outline}" FontSize="12.5" ToolTip.Tip="{sys:T img.text.outline.hint}" />
+                        <local:OptionSlider x:Name="OutlineWidthOpt" Label="{sys:T img.text.outlinew}" Minimum="1" Maximum="30" Value="2" Suffix=" px" />
+                    </StackPanel>
+                </Border>
+                <Border Tag="txt" Classes="group" IsVisible="False">
+                    <Button x:Name="TextFxBtn" Classes="ie" Click="OnTextFx" ToolTip.Tip="{sys:T img.layer.style}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="fx" FontStyle="Italic" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource IeGold}" />
+                            <TextBlock Text="{sys:T img.layer.style}" FontSize="12.5" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </Border>
+                <Border Tag="txt" Classes="group" IsVisible="False" Padding="10,3">
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <local:OptionSlider x:Name="LineHeightOpt" Label="{sys:T img.text.lineheight}" Minimum="50" Maximum="300" Value="100" Suffix="%" />
+                        <local:OptionSlider x:Name="SpacingOpt" Label="{sys:T img.text.spacing}" Minimum="-10" Maximum="60" Value="0" Suffix=" px" />
+                        <local:OptionSlider x:Name="IndentOpt" Label="{sys:T img.text.indent}" Minimum="0" Maximum="300" Value="0" Suffix=" px" />
+                    </StackPanel>
+                </Border>
+                <Border Tag="txt" Classes="group" IsVisible="False" Padding="10,3">
+                    <local:OptionSlider x:Name="WrapWidthOpt" Label="{sys:T img.text.width}" Minimum="0" Maximum="2000" Value="0" Suffix=" px" ToolTip.Tip="{sys:T img.text.width.hint}" />
+                </Border>
+                <Border x:Name="SelModes" Classes="group" IsVisible="False">
+                    <StackPanel Orientation="Horizontal" Spacing="2">
+                        <ToggleButton x:Name="SelModeR" Classes="seg" ToolTip.Tip="{sys:T img.sel.mode.replace}"><Path Classes="ico" Width="16" Height="16" Data="M4 4h16v16H4z" /></ToggleButton>
+                        <ToggleButton x:Name="SelModeA" Classes="seg" ToolTip.Tip="{sys:T img.sel.mode.add}"><Path Classes="ico" Width="16" Height="16" Data="M3 3h11v11H3z M10 10h11v11H10z" /></ToggleButton>
+                        <ToggleButton x:Name="SelModeS" Classes="seg" ToolTip.Tip="{sys:T img.sel.mode.sub}"><Path Classes="ico" Width="16" Height="16" Data="M3 3h11v11H3z M10 10h11v11" /></ToggleButton>
+                        <ToggleButton x:Name="SelModeI" Classes="seg" ToolTip.Tip="{sys:T img.sel.mode.inter}"><Path Classes="ico" Width="16" Height="16" Data="M3 3h11v11H3z M10 10h11v11H10z M10 10h4v4h-4z" /></ToggleButton>
+                    </StackPanel>
+                </Border>
+                <Border Classes="group" Padding="10,3" IsVisible="{Binding #SelFeatherOpt.IsVisible}">
+                    <local:OptionSlider x:Name="SelFeatherOpt" Label="{sys:T img.sel.feather}" Minimum="0" Maximum="100" Value="0" Suffix=" px" IsVisible="False" />
+                </Border>
+                <StackPanel x:Name="ShapeOpts" Orientation="Horizontal" Spacing="10" IsVisible="False" VerticalAlignment="Center">
+                    <Border Classes="group">
+                        <StackPanel Orientation="Horizontal">
+                        <Button x:Name="ShapeGalleryBtn" Classes="dlg" MinHeight="30" Padding="10,2" ToolTip.Tip="{sys:T img.shape.gallery}" />
+                        <ComboBox x:Name="ShapeKindBox" IsVisible="False" Width="170" MinHeight="30" FontSize="12.5" SelectedIndex="0" BorderThickness="0" Background="Transparent" ToolTip.Tip="{sys:T img.tool.shape}">
+                            <ComboBoxItem Content="{sys:T img.shape.rect}" />
+                            <ComboBoxItem Content="{sys:T img.shape.round}" />
+                            <ComboBoxItem Content="{sys:T img.shape.ellipse}" />
+                            <ComboBoxItem Content="{sys:T img.shape.triangle}" />
+                            <ComboBoxItem Content="{sys:T img.shape.diamond}" />
+                            <ComboBoxItem Content="{sys:T img.shape.pentagon}" />
+                            <ComboBoxItem Content="{sys:T img.shape.hexagon}" />
+                            <ComboBoxItem Content="{sys:T img.shape.star}" />
+                            <ComboBoxItem Content="{sys:T img.shape.arrow}" />
+                            <ComboBoxItem Content="{sys:T img.shape.line}" />
+                            <ComboBoxItem Content="{sys:T img.shape.heart}" />
+                            <ComboBoxItem Content="{sys:T img.shape.rtriangle}" />
+                            <ComboBoxItem Content="{sys:T img.shape.trapezoid}" />
+                            <ComboBoxItem Content="{sys:T img.shape.arrowl}" />
+                            <ComboBoxItem Content="{sys:T img.shape.arrowu}" />
+                            <ComboBoxItem Content="{sys:T img.shape.arrowd}" />
+                            <ComboBoxItem Content="{sys:T img.shape.callout}" />
+                            <ComboBoxItem Content="{sys:T img.shape.plus}" />
+                            <ComboBoxItem Content="{sys:T img.shape.octagon}" />
+                        </ComboBox>
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="group" Padding="10,3">
+                        <StackPanel Orientation="Horizontal" Spacing="14">
+                            <CheckBox x:Name="ShapeFillOpt" Content="{sys:T img.shape.fill}" FontSize="12.5" IsChecked="True" />
+                            <CheckBox x:Name="ShapeBorderOpt" Content="{sys:T img.shape.borderon}" FontSize="12.5" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="group">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <ComboBox x:Name="BorderStyleBox" Width="120" MinHeight="30" FontSize="12.5" SelectedIndex="0" BorderThickness="0" Background="Transparent">
+                                <ComboBoxItem Content="{sys:T img.shape.solid}" />
+                                <ComboBoxItem Content="{sys:T img.shape.dash}" />
+                                <ComboBoxItem Content="{sys:T img.shape.dot}" />
+                                <ComboBoxItem Content="{sys:T img.shape.dashdot}" />
+                            </ComboBox>
+                            <Border Classes="vsep" />
+                            <local:OptionSlider x:Name="BorderWidthOpt" Label="{sys:T img.shape.width}" Minimum="1" Maximum="40" Value="4" Suffix=" px" Margin="0,0,8,0" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="group" Padding="10,3">
+                        <StackPanel Orientation="Horizontal" Spacing="16">
+                            <local:OptionSlider x:Name="CornerOpt" Label="{sys:T img.shape.corners}" Minimum="0" Maximum="200" Value="24" Suffix=" px" />
+                            <local:OptionSlider x:Name="PointsOpt" Label="{sys:T img.shape.points}" Minimum="3" Maximum="16" Value="5" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+                <CheckBox x:Name="ContiguousOpt" Content="{sys:T img.wand.contiguous}" FontSize="12.5" IsChecked="True" />
+                <CheckBox x:Name="AllLayersOpt" Content="{sys:T img.wand.alllayers}" FontSize="12.5" />
+            </WrapPanel>
+        </Border>
+
+        <!-- Barra di stato -->
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource IeSurface}" BorderBrush="{DynamicResource IeLine}"
+                BorderThickness="0,1,0,0" Padding="16,5">
+            <TextBlock x:Name="StatusText" FontSize="11.5" Foreground="{DynamicResource IeMuted}" />
+        </Border>
+
+        <!-- Toolbox -->
+        <Border DockPanel.Dock="Left" Classes="panel" Margin="12,10,0,12" Padding="6" VerticalAlignment="Top">
+            <StackPanel x:Name="ToolBox" Spacing="3" Width="44">
+                <Button Classes="ie tool" Tag="Brush" Click="OnTool" ToolTip.Tip="{sys:T img.tool.brush}"><Panel><Path Classes="ico acc" Data="{StaticResource IconBrushA}" /><Path Classes="ico" Data="{StaticResource IconBrush}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Pencil" Click="OnTool" ToolTip.Tip="{sys:T img.tool.pencil}"><Panel><Path Classes="ico acc" Data="{StaticResource IconPencilA}" /><Path Classes="ico" Data="{StaticResource IconPencil}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Eraser" Click="OnTool" ToolTip.Tip="{sys:T img.tool.eraser}"><Panel><Path Classes="ico acc" Data="{StaticResource IconEraserA}" /><Path Classes="ico" Data="{StaticResource IconEraser}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="MagicEraser" Click="OnTool" ToolTip.Tip="{sys:T img.tool.magiceraser}"><Path Classes="ico" Data="M7 21h9 M5 13l8-8 6 6-5 5 M18 3v4 M16 5h4 M4 3v3 M2.5 4.5h3" /></Button>
+                <Button Classes="ie tool" Tag="Fill" Click="OnTool" ToolTip.Tip="{sys:T img.tool.fill}"><Panel><Path Classes="ico acc" Data="{StaticResource IconFillA}" /><Path Classes="ico" Data="{StaticResource IconFill}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Picker" Click="OnTool" ToolTip.Tip="{sys:T img.tool.picker}"><Panel><Path Classes="ico acc" Data="{StaticResource IconPickerA}" /><Path Classes="ico" Data="{StaticResource IconPicker}" /></Panel></Button>
+            </StackPanel>
+        </Border>
+
+        <!-- Dock a destra: Colore, Livelli, Cronologia -->
+        <Border DockPanel.Dock="Right" Classes="panel" Width="310" Margin="0,10,12,12" Padding="4,6,4,4">
+            <TabControl Classes="dock" Padding="0">
+                <TabItem Header="{sys:T img.panel.layers}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ContentControl x:Name="LayersHost" Margin="10,8,10,10" />
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{sys:T img.panel.color}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ContentControl x:Name="ColorHost" Margin="12,10,12,12" />
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{sys:T img.panel.history}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="HistoryList" Margin="10,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border Classes="card" Padding="8,5" Margin="0,0,0,3" Background="{DynamicResource IeCream}">
+                                        <TextBlock Text="{Binding}" FontSize="12" Foreground="{DynamicResource IeInk}" TextTrimming="CharacterEllipsis" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Border>
+
+        <!-- Canvas: area di lavoro con angoli arrotondati -->
+        <Border Margin="12,10,12,12" CornerRadius="16" ClipToBounds="True" BorderBrush="{DynamicResource IeLine}" BorderThickness="1">
+            <Grid>
+                <local:ImageCanvas x:Name="Canvas" />
+                <Canvas x:Name="TextOverlay" IsHitTestVisible="False">
+                    <Border x:Name="InlineFrame" IsVisible="False" IsHitTestVisible="True" BorderBrush="{DynamicResource IeGold}" BorderThickness="1" Padding="2" CornerRadius="2" BoxShadow="0 2 10 0 #30000000" Background="Transparent">
+                        <TextBox x:Name="InlineBox" AcceptsReturn="True" Background="Transparent" BorderThickness="0" Padding="0" MinWidth="30" MinHeight="20" CaretBrush="{DynamicResource IeGold}">
+                            <TextBox.Resources>
+                                <SolidColorBrush x:Key="TextControlBackground" Color="Transparent" />
+                                <SolidColorBrush x:Key="TextControlBackgroundPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="Transparent" />
+                                <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="Transparent" />
+                                <SolidColorBrush x:Key="TextControlBorderBrush" Color="Transparent" />
+                                <SolidColorBrush x:Key="TextControlBorderBrushPointerOver" Color="Transparent" />
+                                <SolidColorBrush x:Key="TextControlBorderBrushFocused" Color="Transparent" />
+                            </TextBox.Resources>
+                        </TextBox>
+                    </Border>
+                </Canvas>
+            </Grid>
+        </Border>
+    </DockPanel>
+</UserControl>

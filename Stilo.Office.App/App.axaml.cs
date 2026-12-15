@@ -14,6 +14,8 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = new MainWindow();
+            if (Mcp.McpSettings.Instance is { Enabled: true, WizardDone: true }) _ = Mcp.McpHost.Instance.StartAsync();
+            desktop.Exit += (_, _) => Mcp.McpHost.Instance.StopAsync().GetAwaiter().GetResult();
         }
 
         base.OnFrameworkInitializationCompleted();

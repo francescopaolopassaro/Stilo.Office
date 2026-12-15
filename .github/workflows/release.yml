@@ -1,0 +1,47 @@
+name: Release
+
+# Si avvia quando si crea un tag v* (es. v0.1.0-beta): costruisce gli installer Velopack
+# per Windows, Linux e macOS e li pubblica in una GitHub Release.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versione (SemVer), vuoto = quella del .csproj"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  installers:
+    name: Installer (${{ matrix.rid }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          - { os: ubuntu-latest,  rid: linux-x64 }
+          - { os: macos-latest,   rid: osx-arm64 }
+          - { os: macos-13,       rid: osx-x64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+          dotnet-quality: preview
+      - name: Versione
+        shell: pwsh
+        run: |
+          $v = '${{ inputs.version }}'
+          if (-not $v -and '${{ github.ref_type }}' -eq 'tag') { $v = '${{ github.ref_name }}'.TrimStart('v') }
+          "VERSION=$v" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Pacchetti
+        shell: pwsh
+        run: ./deploy/pack-installers.ps1 -Targets ${{ matrix.rid }} -Version "$env:VERSION" -Upload -RepoUrl "${{ github.server_url }}/${{ github.repository }}" -Token "${{ secrets.GITHUB_TOKEN }}" -Prerelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.rid }}
+          path: releases/*

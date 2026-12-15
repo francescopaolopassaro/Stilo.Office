@@ -1,0 +1,39 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Views.Images.LiquifyWindow"
+        Title="{sys:T img.liquify}"
+        Width="980" Height="700" MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <Grid ColumnDefinitions="*,260" Margin="16" ColumnSpacing="16">
+        <Border Classes="card" ClipToBounds="True" Background="#EDE7D6">
+            <Image x:Name="View" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="HighQuality"
+                   PointerPressed="OnDown" PointerMoved="OnMove" PointerReleased="OnUp" Cursor="Cross" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="10">
+            <TextBlock Classes="lbl" Text="{sys:T img.liquify.tool}" />
+            <ComboBox x:Name="ModeBox" SelectedIndex="0" HorizontalAlignment="Stretch">
+                <ComboBoxItem Content="{sys:T img.liquify.push}" />
+                <ComboBoxItem Content="{sys:T img.liquify.twirlcw}" />
+                <ComboBoxItem Content="{sys:T img.liquify.twirlccw}" />
+                <ComboBoxItem Content="{sys:T img.liquify.bloat}" />
+                <ComboBoxItem Content="{sys:T img.liquify.pucker}" />
+                <ComboBoxItem Content="{sys:T img.liquify.reconstruct}" />
+            </ComboBox>
+            <TextBlock Classes="lbl" Text="{sys:T img.liquify.size}" />
+            <Slider x:Name="SizeSl" Minimum="10" Maximum="400" Value="80" />
+            <TextBlock Classes="lbl" Text="{sys:T img.liquify.strength}" />
+            <Slider x:Name="StrSl" Minimum="5" Maximum="100" Value="50" />
+            <Button Classes="dlg" Content="{sys:T img.curves.reset}" Click="OnReset" />
+            <TextBlock Classes="hint" Text="{sys:T img.liquify.hint}" TextWrapping="Wrap" />
+            <StackPanel Classes="buttons" VerticalAlignment="Bottom">
+                <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
+                <Button Classes="dlg primary" Content="{sys:T btn.ok}" IsDefault="True" Click="OnOk" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>

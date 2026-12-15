@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Views.ErrorWindow"
+        Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <StackPanel Margin="24" Spacing="16">
+        <StackPanel Orientation="Horizontal" Spacing="14">
+            <Border Width="40" Height="40" CornerRadius="20" Background="#FBE9E7" VerticalAlignment="Top">
+                <TextBlock Text="!" FontSize="22" FontWeight="Bold" Foreground="#C0392B" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <StackPanel Spacing="6" MaxWidth="360">
+                <TextBlock x:Name="HeadText" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource IeInk}" TextWrapping="Wrap" />
+                <TextBlock x:Name="BodyText" FontSize="12.5" Foreground="{DynamicResource IeMuted}" TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+        <StackPanel Classes="buttons">
+            <Button Classes="dlg primary" Content="{sys:T btn.ok}" IsDefault="True" IsCancel="True" Click="OnOk" />
+        </StackPanel>
+    </StackPanel>
+</Window>

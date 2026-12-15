@@ -1,0 +1,23 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Mcp.McpWizardWindow"
+        Title="{sys:T mcp.wiz.title}" Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner" Background="#FAF8F3">
+    <StackPanel Margin="24" Spacing="12">
+        <TextBlock Text="{sys:T mcp.wiz.head}" FontSize="18" FontWeight="SemiBold" Foreground="#1F2430" />
+        <TextBlock Text="{sys:T mcp.wiz.intro}" FontSize="13" Foreground="#6B7385" TextWrapping="Wrap" />
+        <Border Background="#FFFEFB" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="10" Padding="14,12">
+            <TextBlock x:Name="ChecksText" FontSize="13" Foreground="#1F2430" TextWrapping="Wrap" FontFamily="Consolas, Menlo, monospace" Text="…" />
+        </Border>
+        <TextBlock Text="{sys:T mcp.wiz.fw}" FontSize="13" FontWeight="SemiBold" />
+        <TextBlock x:Name="FwText" FontSize="12.5" Foreground="#1F2430" TextWrapping="Wrap" />
+        <TextBox x:Name="CmdBox" IsReadOnly="True" FontFamily="Consolas, Menlo, monospace" FontSize="12" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="{sys:T mcp.wiz.copy}" Click="OnCopy" />
+            <Button Content="{sys:T mcp.wiz.run}" Click="OnRun" />
+            <Button x:Name="ActivateBtn" Content="{sys:T mcp.wiz.activate}" Click="OnActivate" IsEnabled="False" Background="#9C7434" Foreground="White" />
+            <Button Content="{sys:T mcp.wiz.cancel}" Click="OnCancel" />
+        </StackPanel>
+    </StackPanel>
+</Window>

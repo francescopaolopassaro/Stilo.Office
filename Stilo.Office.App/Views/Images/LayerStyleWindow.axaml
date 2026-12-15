@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        xmlns:local="using:Stilo.Office.App.Views.Images"
+        x:Class="Stilo.Office.App.Views.Images.LayerStyleWindow"
+        Width="900" Height="680" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <Grid ColumnDefinitions="220,*,150" Margin="16">
+        <!-- Elenco stili (come Photoshop): Opzioni di fusione + un effetto per riga con la sua casella -->
+        <Border Classes="card" Padding="6">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Classes="header" Text="{sys:T img.style.styles}" Margin="8,4,0,6" />
+                <ListBox x:Name="EffectList" Background="Transparent" SelectionChanged="OnSelected">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="local:StyleItemVm">
+                            <StackPanel Orientation="Horizontal" Spacing="8" Margin="{Binding Indent}">
+                                <CheckBox IsChecked="{Binding Enabled}" IsVisible="{Binding HasCheck}" MinWidth="0" Padding="0" />
+                                <TextBlock Text="{Binding Title}" FontSize="13" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Pagina dell'elemento selezionato -->
+        <Panel Grid.Column="1" Margin="14,0">
+            <local:EffectSection x:Name="Section" IsVisible="False" />
+            <Border x:Name="BlendPage" Classes="card" Padding="16,12" IsVisible="False">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="{sys:T img.style.blendopts}" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource IeInk}" />
+                    <TextBlock Classes="header" Text="{sys:T img.style.general}" />
+                    <Grid ColumnDefinitions="130,*" RowDefinitions="Auto,Auto" RowSpacing="10">
+                        <TextBlock Classes="lbl" Text="{sys:T img.blend}" />
+                        <ComboBox x:Name="BlendBox" Grid.Column="1" HorizontalAlignment="Left" Width="200" />
+                        <TextBlock Grid.Row="1" Classes="lbl" Text="{sys:T img.opacity.l}" />
+                        <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                            <Slider x:Name="BlendOpacity" Minimum="0" Maximum="100" Width="200" />
+                            <TextBlock x:Name="BlendOpacityText" Classes="hint" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </Panel>
+
+        <!-- Pulsanti a destra -->
+        <StackPanel Grid.Column="2" Spacing="10">
+            <Button Classes="dlg primary" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{sys:T btn.ok}" IsDefault="True" Click="OnOk" />
+            <Button Classes="dlg" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
+            <CheckBox x:Name="PreviewBox" Content="{sys:T img.style.preview}" IsChecked="True" Margin="2,10,0,0" IsCheckedChanged="OnPreviewToggled" />
+        </StackPanel>
+    </Grid>
+</Window>

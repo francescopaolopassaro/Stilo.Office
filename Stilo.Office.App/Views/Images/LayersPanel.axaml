@@ -1,0 +1,152 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="using:Stilo.Office.App.Systems"
+             xmlns:local="using:Stilo.Office.App.Views.Images"
+             x:Class="Stilo.Office.App.Views.Images.LayersPanel">
+    <StackPanel Spacing="10">
+
+        <!-- Fusione, opacità, blocchi del livello attivo -->
+        <Border Classes="card" Padding="10,8">
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="8" ColumnSpacing="10">
+                <TextBlock Grid.Row="0" Text="{sys:T img.blend}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource IeMuted}" />
+                <ComboBox x:Name="BlendBox" Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2" HorizontalAlignment="Stretch" FontSize="12" MinHeight="30" />
+
+                <TextBlock Grid.Row="1" Text="{sys:T img.opacity.l}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource IeMuted}" />
+                <Slider x:Name="OpacitySlider" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="100" VerticalAlignment="Center" />
+                <TextBlock x:Name="OpacityText" Grid.Row="1" Grid.Column="2" Classes="hint" MinWidth="36" TextAlignment="Right" />
+
+                <TextBlock Grid.Row="2" Text="{sys:T img.lock}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource IeMuted}" />
+                <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="4">
+                    <Button x:Name="LockAlphaBtn" Classes="ie" Click="OnLockAlpha" ToolTip.Tip="{sys:T img.lock.alpha}"><Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconLockAlpha}" /></Button>
+                    <Button x:Name="LockAllBtn" Classes="ie" Click="OnLockAll" ToolTip.Tip="{sys:T img.lock.all}"><Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconLock}" /></Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Elenco livelli -->
+        <Border Classes="card" Padding="4" MinHeight="160" MaxHeight="520" Background="{DynamicResource IeCream}">
+            <ScrollViewer>
+                <ItemsControl x:Name="LayerList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel x:Name="ListPanel" Spacing="3" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.DataTemplates>
+                        <DataTemplate x:DataType="local:EffectRowVm">
+                            <Border Margin="{Binding Indent}" Padding="4,2" Opacity="{Binding RowOpacity}" PointerPressed="OnFxRowPressed" Background="Transparent">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                                    <Button Classes="ie" Padding="3" Click="OnFxEye" IsVisible="{Binding IsEffect}"><Path Classes="ico" Width="13" Height="13" Data="{Binding EyeIcon}" /></Button>
+                                    <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource IeMuted}" FontStyle="Italic" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                        <DataTemplate x:DataType="local:LayerVm">
+                            <Border Padding="5" CornerRadius="10" BorderThickness="1" Cursor="Hand"
+                                    Background="{Binding RowBackground}" BorderBrush="{Binding RowBorder}" Opacity="{Binding RowOpacity}"
+                                    BoxShadow="{Binding RowShadow}"
+                                    PointerPressed="OnRowPressed" PointerMoved="OnRowMoved" PointerReleased="OnRowReleased">
+                                <Border.ContextMenu>
+                                    <ContextMenu Opening="OnMenuOpening">
+                                        <MenuItem Header="{sys:T img.adj.layer.edit}" Tag="adjedit" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.style}" Tag="style" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.style.clear}" Tag="styleclear" Click="OnLayerMenu" />
+                                        <Separator />
+                                        <MenuItem Header="{sys:T img.mask}" Tag="maskmenu" />
+                                        <Separator />
+                                        <MenuItem Header="{sys:T img.lock.alpha}" Tag="lockalpha" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.lock.all}" Tag="lockall" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.vis}" Tag="vis" Click="OnLayerMenu" />
+                                        <Separator />
+                                        <MenuItem Header="{sys:T img.layer.rename}" Tag="rename" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.dup}" Tag="dup" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.group}" Tag="group" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.ungroup}" Tag="ungroup" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.copy}" Tag="copy" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.paste}" Tag="paste" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.clear}" Tag="clear" Click="OnLayerMenu" />
+                                        <Separator />
+                                        <MenuItem Header="{sys:T img.layer.flip.h}" Tag="fliph" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.flip.v}" Tag="flipv" Click="OnLayerMenu" />
+                                        <Separator />
+                                        <MenuItem Header="{sys:T img.layer.mergedown}" Tag="mergedown" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.layer.mergevisible}" Tag="mergevisible" Click="OnLayerMenu" />
+                                        <MenuItem Header="{sys:T img.g.flatten}" Tag="flatten" Click="OnLayerMenu" />
+                                        <Separator />
+                                        <MenuItem Header="{sys:T img.layer.delete}" Tag="delete" Click="OnLayerMenu" />
+                                    </ContextMenu>
+                                </Border.ContextMenu>
+                                <Grid ColumnDefinitions="Auto,Auto,Auto,*,Auto,Auto" ColumnSpacing="4" Margin="{Binding Indent}">
+                                    <Button Grid.Column="0" Classes="ie" Padding="2" Width="20" Click="OnChevron" IsVisible="{Binding IsGroup}">
+                                        <Path Classes="ico" Width="12" Height="12" Data="{Binding ChevronIcon}" />
+                                    </Button>
+                                    <Button Grid.Column="1" Classes="ie" Padding="4" Click="OnEye" ToolTip.Tip="{sys:T img.layer.vis}">
+                                        <Path Classes="ico" Width="15" Height="15" Data="{Binding EyeIcon}" />
+                                    </Button>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" Margin="2,0">
+                                        <local:LayerThumb IsVisible="{Binding IsPixel}" />
+                                        <Path Classes="ico" Width="26" Height="26" Data="M12 3a9 9 0 100 18V3z M12 3a9 9 0 010 18" IsVisible="{Binding IsAdjust}" />
+                                        <local:LayerThumb IsMask="True" IsVisible="{Binding HasMask}" />
+                                        <Path Classes="ico" Width="30" Height="24" StrokeThickness="1.4" Stroke="{DynamicResource IeGold}" Fill="#22C9A24E"
+                                              Data="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" IsVisible="{Binding IsGroup}" />
+                                    </StackPanel>
+                                    <Grid Grid.Column="3" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontSize="12.5" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource IeInk}" IsVisible="{Binding !Editing}" />
+                                        <TextBox x:Name="RenameBox" Text="{Binding Name, Mode=TwoWay}" FontSize="12.5" MinHeight="26" Padding="6,3"
+                                                 IsVisible="{Binding Editing}" KeyDown="OnRenameKey" LostFocus="OnRenameLost" />
+                                    </Grid>
+                                    <Button Grid.Column="4" Classes="ie" Padding="4,2" Click="OnLayerFx" Foreground="{Binding FxBrush}" IsVisible="{Binding NotGroup}" ToolTip.Tip="{sys:T img.layer.style}">
+                                        <TextBlock Text="fx" FontSize="12" FontStyle="Italic" FontWeight="Bold" />
+                                    </Button>
+                                    <Button Grid.Column="5" Classes="ie" Padding="4" Click="OnLayerLock" Foreground="{Binding LockBrush}" IsVisible="{Binding NotGroup}" ToolTip.Tip="{sys:T img.lock.all}">
+                                        <Path Classes="ico" Width="14" Height="14" Data="{StaticResource IconLock}" />
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <!-- Azioni -->
+        <Border Classes="card" Padding="4">
+            <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Center">
+                <Button Classes="ie" Click="OnAdd" ToolTip.Tip="{sys:T img.layer.add}"><Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconPlus}" /></Button>
+                <Button Classes="ie" Click="OnDup" ToolTip.Tip="{sys:T img.layer.dup}"><Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconCopy}" /></Button>
+                <Button Classes="ie" Click="OnGroup" ToolTip.Tip="{sys:T img.layer.group}"><Path Classes="ico" Width="16" Height="16" Data="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z" /></Button>
+                <Button Classes="ie" Click="OnUngroup" ToolTip.Tip="{sys:T img.layer.ungroup}"><Path Classes="ico" Width="16" Height="16" Data="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z M9 12h6" /></Button>
+                <Button Classes="ie" ToolTip.Tip="{sys:T img.mask.add}">
+                    <Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconMask}" />
+                    <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" Opening="OnMaskFlyoutOpening" /></Button.Flyout>
+                </Button>
+                <Button Classes="ie" ToolTip.Tip="{sys:T img.adj.layer.new}">
+                    <Path Classes="ico" Width="16" Height="16" Data="M12 3a9 9 0 100 18V3z M12 3a9 9 0 010 18" />
+                    <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" Opening="OnAdjFlyoutOpening" /></Button.Flyout>
+                </Button>
+                <Button Classes="ie" Click="OnMerge" ToolTip.Tip="{sys:T img.layer.merge}"><Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconMerge}" /></Button>
+                <Button Classes="ie" ToolTip.Tip="{sys:T img.layer.style}">
+                    <TextBlock Text="fx" FontStyle="Italic" FontWeight="SemiBold" FontSize="14" />
+                    <Button.Flyout>
+                        <MenuFlyout Placement="TopEdgeAlignedLeft">
+                            <MenuItem Header="{sys:T img.style.blendopts}" Tag="-1" Click="OnFxMenu" />
+                            <Separator />
+                            <MenuItem Header="{sys:T img.style.dropshadow}" Tag="0" Click="OnFxMenu" />
+                            <MenuItem Header="{sys:T img.style.innershadow}" Tag="1" Click="OnFxMenu" />
+                            <MenuItem Header="{sys:T img.style.outerglow}" Tag="2" Click="OnFxMenu" />
+                            <MenuItem Header="{sys:T img.style.innerglow}" Tag="3" Click="OnFxMenu" />
+                            <MenuItem Header="{sys:T img.style.bevel}" Tag="4" Click="OnFxMenu" />
+                            <MenuItem Header="{sys:T img.style.satin}" Tag="5" Click="OnFxMenu" />
+                            <MenuItem Header="{sys:T img.style.overlay}" Tag="6" Click="OnFxMenu" />
+                            <MenuItem Header="{sys:T img.style.gradient}" Tag="7" Click="OnFxMenu" />
+                            <MenuItem Header="{sys:T img.style.patternov}" Tag="8" Click="OnFxMenu" />
+                            <MenuItem Header="{sys:T img.style.stroke}" Tag="9" Click="OnFxMenu" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <Button Classes="ie" Click="OnDelete" ToolTip.Tip="{sys:T img.layer.del}"><Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconTrash}" /></Button>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

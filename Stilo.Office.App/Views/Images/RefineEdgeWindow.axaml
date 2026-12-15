@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        xmlns:local="using:Stilo.Office.App.Views.Images"
+        x:Class="Stilo.Office.App.Views.Images.RefineEdgeWindow"
+        Title="{sys:T img.seltransform}"
+        Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <StackPanel Margin="22" Spacing="12">
+        <local:OptionSlider x:Name="SmoothOpt" Label="{sys:T img.refine.smooth}" Minimum="0" Maximum="40" Value="0" Suffix=" px" />
+        <local:OptionSlider x:Name="ShiftOpt" Label="{sys:T img.refine.shift}" Minimum="-50" Maximum="50" Value="0" Suffix=" px" />
+        <local:OptionSlider x:Name="FeatherOpt" Label="{sys:T img.refine.feather}" Minimum="0" Maximum="100" Value="0" Suffix=" px" />
+        <local:OptionSlider x:Name="ContrastOpt" Label="{sys:T img.refine.contrast}" Minimum="0" Maximum="100" Value="0" Suffix="%" />        <StackPanel Classes="buttons">
+            <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
+            <Button Classes="dlg primary" Content="{sys:T btn.ok}" IsDefault="True" Click="OnOk" />
+        </StackPanel>
+    </StackPanel>
+</Window>

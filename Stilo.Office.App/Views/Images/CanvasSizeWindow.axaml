@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Views.Images.CanvasSizeWindow"
+        Title="{sys:T img.g.canvas}"
+        Width="380" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <StackPanel Margin="22" Spacing="12">
+        <StackPanel Classes="row">
+            <TextBlock Classes="lbl" Text="{sys:T img.resize.width}" />
+            <NumericUpDown x:Name="WidthBox" Minimum="1" Maximum="16000" FormatString="0" Width="150" />
+        </StackPanel>
+        <StackPanel Classes="row">
+            <TextBlock Classes="lbl" Text="{sys:T img.resize.height}" />
+            <NumericUpDown x:Name="HeightBox" Minimum="1" Maximum="16000" FormatString="0" Width="150" />
+        </StackPanel>
+        <StackPanel Classes="row">
+            <TextBlock Classes="lbl" Text="{sys:T img.canvas.anchor}" VerticalAlignment="Top" />
+            <UniformGrid x:Name="AnchorGrid" Columns="3" Rows="3" Width="108" Height="108" />
+        </StackPanel>
+        <StackPanel Classes="buttons">
+            <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
+            <Button Classes="dlg primary" Content="{sys:T btn.ok}" IsDefault="True" Click="OnOk" />
+        </StackPanel>
+    </StackPanel>
+</Window>

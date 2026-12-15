@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Views.Images.ResizeImageWindow"
+        Title="{sys:T img.g.resize}"
+        Width="460" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <StackPanel Margin="22" Spacing="14">
+        <!-- Dimensioni -->
+        <Border Classes="card" Padding="16">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="header" Text="{sys:T img.resize.size}" />
+                <Grid ColumnDefinitions="110,*,100" RowDefinitions="Auto,Auto,Auto" RowSpacing="10" ColumnSpacing="10">
+                    <TextBlock Grid.Row="0" Classes="lbl" Text="{sys:T img.resize.width}" VerticalAlignment="Center" />
+                    <NumericUpDown Grid.Row="0" Grid.Column="1" x:Name="WidthBox" Minimum="0.01" Maximum="100000" FormatString="0.##" Increment="1" ValueChanged="OnWidthChanged" />
+                    <ComboBox Grid.Row="0" Grid.Column="2" Grid.RowSpan="2" x:Name="UnitBox" SelectedIndex="0" HorizontalAlignment="Stretch" VerticalAlignment="Center" SelectionChanged="OnUnitChanged">
+                        <ComboBoxItem Content="{sys:T img.resize.unit.px}" />
+                        <ComboBoxItem Content="{sys:T img.resize.unit.pct}" />
+                        <ComboBoxItem Content="{sys:T img.resize.unit.cm}" />
+                        <ComboBoxItem Content="{sys:T img.resize.unit.mm}" />
+                        <ComboBoxItem Content="{sys:T img.resize.unit.in}" />
+                    </ComboBox>
+                    <TextBlock Grid.Row="1" Classes="lbl" Text="{sys:T img.resize.height}" VerticalAlignment="Center" />
+                    <NumericUpDown Grid.Row="1" Grid.Column="1" x:Name="HeightBox" Minimum="0.01" Maximum="100000" FormatString="0.##" Increment="1" ValueChanged="OnHeightChanged" />
+                    <TextBlock Grid.Row="2" Classes="lbl" Text="{sys:T img.resize.dpi}" VerticalAlignment="Center" />
+                    <NumericUpDown Grid.Row="2" Grid.Column="1" x:Name="DpiBox" Minimum="1" Maximum="2400" FormatString="0.##" Value="72" ValueChanged="OnDpiChanged" />
+                </Grid>
+                <CheckBox x:Name="KeepBox" IsChecked="True" Content="{sys:T img.resize.keep}" />
+            </StackPanel>
+        </Border>
+        <!-- Ricampionamento -->
+        <Border Classes="card" Padding="16">
+            <StackPanel Spacing="10">
+                <CheckBox x:Name="ResampleBox" IsChecked="True" Content="{sys:T img.resize.resample}" IsCheckedChanged="OnResampleChanged" />
+                <Grid ColumnDefinitions="110,*" ColumnSpacing="10">
+                    <TextBlock Classes="lbl" Text="{sys:T img.resize.method}" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" x:Name="MethodBox" SelectedIndex="2" HorizontalAlignment="Stretch">
+                        <ComboBoxItem Content="{sys:T img.resize.nearest}" />
+                        <ComboBoxItem Content="{sys:T img.resize.bilinear}" />
+                        <ComboBoxItem Content="{sys:T img.resize.bicubic}" />
+                        <ComboBoxItem Content="{sys:T img.resize.lanczos}" />
+                    </ComboBox>
+                </Grid>
+                <TextBlock x:Name="InfoText" FontSize="12" Foreground="{DynamicResource IeMuted}" TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+        <StackPanel Classes="buttons">
+            <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
+            <Button Classes="dlg primary" Content="{sys:T btn.ok}" IsDefault="True" Click="OnOk" />
+        </StackPanel>
+    </StackPanel>
+</Window>

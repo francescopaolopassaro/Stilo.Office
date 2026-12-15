@@ -28,6 +28,12 @@
     <!-- Infrastruttura ufficiale Microsoft per ospitare Blazor dentro un WebView (WebViewManager).
          GeneratePathProperty: serve per copiare blazor.webview.js in wwwroot/_framework come fallback. -->
     <PackageReference Include="Microsoft.AspNetCore.Components.WebView" Version="11.0.1" GeneratePathProperty="true" />
+    <PackageReference Include="System.Drawing.Common" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Server MCP integrato (Kestrel su 127.0.0.1). -->
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
 
   <ItemGroup>
@@ -37,6 +43,9 @@
   <ItemGroup>
     <ProjectReference Include="..\Stilo.Office.Blazor\Stilo.Office.Blazor.csproj" />
     <ProjectReference Include="..\Stilo.Office.Core\Stilo.Office.Core.csproj" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
+    <PackageReference Include="Stilo.Office.Images" Version="0.1.33" />
   </ItemGroup>
 
   <!-- Il SDK "piano" non copia wwwroot in output: il nostro server HTTP lo serve da disco. -->
@@ -47,9 +56,7 @@
     <!-- Testi i18n in Pkl (Locale.pkl = schema, <lingua>.pkl = traduzioni): letti a runtime da PklNet / lettore integrato. -->
     <None Include="locales\**\*.pkl" CopyToOutputDirectory="PreserveNewest" />
     <!-- Fallback: se l'SDK non genera il manifest static web assets, servire comunque il bridge JS. -->
-    <None Include="$(PkgMicrosoft_AspNetCore_Components_WebView)\staticwebassets\blazor.webview.js"
-          Link="wwwroot\_framework\blazor.webview.js"
-          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="$(PkgMicrosoft_AspNetCore_Components_WebView)\staticwebassets\blazor.webview.js" Link="wwwroot\_framework\blazor.webview.js" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!-- WebViewManager cerca il manifest dei static web assets con il nome dell'ENTRY assembly
@@ -61,8 +68,7 @@
       <_RclManifest>$(OutDir)Stilo.Office.Blazor.staticwebassets.runtime.json</_RclManifest>
       <_AppManifest>$(OutDir)$(AssemblyName).staticwebassets.runtime.json</_AppManifest>
     </PropertyGroup>
-    <Copy SourceFiles="$(_RclManifest)" DestinationFiles="$(_AppManifest)"
-          Condition="Exists('$(_RclManifest)')" />
+    <Copy SourceFiles="$(_RclManifest)" DestinationFiles="$(_AppManifest)" Condition="Exists('$(_RclManifest)')" />
   </Target>
 
 </Project>

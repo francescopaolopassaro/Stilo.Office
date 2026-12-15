@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="using:Stilo.Office.App.Systems"
+             x:Class="Stilo.Office.App.Mcp.McpSettingsPanel">
+    <ScrollViewer Margin="8,16,8,8">
+        <StackPanel Spacing="14">
+            <TextBlock Text="{sys:T mcp.head}" FontSize="18" FontWeight="SemiBold" Foreground="#1F2430" />
+            <TextBlock Text="{sys:T mcp.blurb}" FontSize="13" Foreground="#6B7385" TextWrapping="Wrap" />
+
+            <Border Background="#F8F9FD" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                <StackPanel Spacing="10">
+                    <ToggleSwitch x:Name="EnableSwitch" OnContent="{sys:T mcp.enable}" OffContent="{sys:T mcp.enable}" IsCheckedChanged="OnEnableChanged" />
+                    <TextBlock x:Name="StatusText" FontSize="13" Foreground="#1F2430" TextWrapping="Wrap" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{sys:T mcp.port}" VerticalAlignment="Center" FontSize="13" />
+                        <NumericUpDown x:Name="PortBox" Minimum="1024" Maximum="65535" Increment="1" FormatString="0" Width="130" ValueChanged="OnPortChanged" />
+                    </StackPanel>
+                    <TextBlock Text="{sys:T mcp.token}" FontSize="13" FontWeight="SemiBold" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="TokenBox" IsReadOnly="True" Width="360" FontFamily="Consolas, Menlo, monospace" />
+                        <Button Content="{sys:T mcp.token.copy}" Click="OnCopyToken" />
+                        <Button Content="{sys:T mcp.token.new}" Click="OnNewToken" />
+                    </StackPanel>
+                    <Button Content="{sys:T mcp.config.copy}" Click="OnCopyConfig" HorizontalAlignment="Left" />
+                    <TextBlock x:Name="ResultText" FontSize="12" Foreground="#6B7385" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{sys:T mcp.policies}" FontSize="15" FontWeight="SemiBold" />
+            <Border Background="#F8F9FD" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                <StackPanel x:Name="PolicyRows" Spacing="8" />
+            </Border>
+
+            <TextBlock Text="{sys:T mcp.folders}" FontSize="15" FontWeight="SemiBold" />
+            <TextBlock Text="{sys:T mcp.folders.hint}" FontSize="12" Foreground="#6B7385" TextWrapping="Wrap" />
+            <Border Background="#F8F9FD" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                <StackPanel Spacing="8">
+                    <ListBox x:Name="FolderList" MaxHeight="130" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button Content="{sys:T mcp.folder.add}" Click="OnAddFolder" />
+                        <Button Content="{sys:T mcp.folder.remove}" Click="OnRemoveFolder" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="{sys:T mcp.tools}" FontSize="15" FontWeight="SemiBold" />
+            <Border Background="#F8F9FD" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                <StackPanel x:Name="ToolRows" Spacing="4" />
+            </Border>
+
+            <TextBlock Text="{sys:T mcp.audit}" FontSize="15" FontWeight="SemiBold" />
+            <Border Background="#F8F9FD" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="12" Padding="16,14">
+                <ListBox x:Name="AuditList" MaxHeight="200" FontFamily="Consolas, Menlo, monospace" FontSize="12" />
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

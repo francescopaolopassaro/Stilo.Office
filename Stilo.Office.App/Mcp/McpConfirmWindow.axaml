@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Mcp.McpConfirmWindow"
+        Title="{sys:T mcp.confirm.title}"
+        Width="480" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#FAF8F3">
+    <StackPanel Margin="24" Spacing="12">
+        <TextBlock x:Name="HeadText" FontSize="16" FontWeight="SemiBold" Foreground="#1F2430" TextWrapping="Wrap" />
+        <Border Background="#FFFEFB" BorderBrush="#ECE5D6" BorderThickness="1" CornerRadius="10" Padding="12,10">
+            <StackPanel Spacing="4">
+                <TextBlock x:Name="ToolText" FontSize="13" Foreground="#1F2430" FontWeight="SemiBold" />
+                <TextBlock x:Name="CatText" FontSize="12" Foreground="#6B7385" />
+                <TextBlock x:Name="ArgsText" FontSize="12" Foreground="#6B7385" TextWrapping="Wrap" FontFamily="Consolas, Menlo, monospace" />
+            </StackPanel>
+        </Border>
+        <TextBlock Text="{sys:T mcp.confirm.hint}" FontSize="12" Foreground="#6B7385" TextWrapping="Wrap" />
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right">
+            <Button Content="{sys:T mcp.confirm.deny}" Click="OnDeny" />
+            <Button Content="{sys:T mcp.confirm.session}" Click="OnSession" />
+            <Button Content="{sys:T mcp.confirm.once}" Click="OnOnce" Background="#9C7434" Foreground="White" />
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        xmlns:local="using:Stilo.Office.App.Views.Images"
+        x:Class="Stilo.Office.App.Views.Images.SelTransformWindow"
+        Title="{sys:T img.seltransform}"
+        Width="420" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <StackPanel Margin="22" Spacing="12">
+        <local:OptionSlider x:Name="ScaleXOpt" Label="{sys:T img.seltransform.sx}" Minimum="10" Maximum="300" Value="100" Suffix="%" />
+        <local:OptionSlider x:Name="ScaleYOpt" Label="{sys:T img.seltransform.sy}" Minimum="10" Maximum="300" Value="100" Suffix="%" />
+        <local:OptionSlider x:Name="RotOpt" Label="{sys:T img.seltransform.rot}" Minimum="-180" Maximum="180" Value="0" Suffix="°" />
+        <local:OptionSlider x:Name="DxOpt" Label="{sys:T img.seltransform.dx}" Minimum="-500" Maximum="500" Value="0" Suffix=" px" />
+        <local:OptionSlider x:Name="DyOpt" Label="{sys:T img.seltransform.dy}" Minimum="-500" Maximum="500" Value="0" Suffix=" px" />
+        <CheckBox x:Name="LinkOpt" Content="{sys:T img.seltransform.link}" IsChecked="True" />
+        <StackPanel Classes="buttons">
+            <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
+            <Button Classes="dlg primary" Content="{sys:T btn.ok}" IsDefault="True" Click="OnOk" />
+        </StackPanel>
+    </StackPanel>
+</Window>

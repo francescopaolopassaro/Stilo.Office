@@ -1,0 +1,263 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Palette crema e oro di Stilo Office, usata dall'editor immagini e dai suoi dialoghi. -->
+    <Styles.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceInclude Source="avares://StiloOffice/Views/Images/ImageIcons.axaml" />
+        </ResourceDictionary.MergedDictionaries>
+        <x:Double x:Key="SliderTrackThemeHeight">4</x:Double>
+        <x:Double x:Key="SliderHorizontalThumbWidth">16</x:Double>
+        <x:Double x:Key="SliderHorizontalThumbHeight">16</x:Double>
+        <CornerRadius x:Key="SliderThumbCornerRadius">8</CornerRadius>
+        <SolidColorBrush x:Key="IeBackdrop" Color="#F1ECE0" />
+        <SolidColorBrush x:Key="IeGoldTint" Color="#9C743414" />
+        <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPointerOver" Color="#F5F0E4" />
+        <SolidColorBrush x:Key="MenuFlyoutItemBackgroundPressed" Color="#FBF5E6" />
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBackground" Color="#FFFEFB" />
+        <SolidColorBrush x:Key="MenuFlyoutPresenterBorderBrush" Color="#ECE5D6" />
+        <Color x:Key="IeGoldColor">#9C7434</Color>
+        <SolidColorBrush x:Key="IeCream" Color="#FAF8F3" />
+        <SolidColorBrush x:Key="IeSurface" Color="#FFFEFB" />
+        <SolidColorBrush x:Key="IeLine" Color="#ECE5D6" />
+        <SolidColorBrush x:Key="IeHover" Color="#F5F0E4" />
+        <SolidColorBrush x:Key="IeGold" Color="#9C7434" />
+        <SolidColorBrush x:Key="IeGoldDark" Color="#85611F" />
+        <SolidColorBrush x:Key="IeGoldSoft" Color="#FBF5E6" />
+        <SolidColorBrush x:Key="IeInk" Color="#1F2430" />
+        <SolidColorBrush x:Key="IeMuted" Color="#8A7F6A" />
+
+        <!-- L'accento di Fluent (viola/blu di sistema) diventa oro. -->
+        <Color x:Key="SystemAccentColor">#9C7434</Color>
+        <Color x:Key="SystemAccentColorLight1">#9C7434</Color>
+        <Color x:Key="SystemAccentColorLight2">#9C7434</Color>
+        <Color x:Key="SystemAccentColorLight3">#9C7434</Color>
+        <Color x:Key="SystemAccentColorDark1">#9C7434</Color>
+        <Color x:Key="SystemAccentColorDark2">#9C7434</Color>
+        <Color x:Key="SystemAccentColorDark3">#9C7434</Color>
+        <SolidColorBrush x:Key="AccentFillColorDefaultBrush" Color="#9C7434" />
+        <SolidColorBrush x:Key="AccentFillColorSecondaryBrush" Color="#9C7434" />
+        <SolidColorBrush x:Key="AccentFillColorTertiaryBrush" Color="#9C7434" />
+        <SolidColorBrush x:Key="SliderThumbBackground" Color="#9C7434" />
+        <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="#9C7434" />
+        <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="#9C7434" />
+        <SolidColorBrush x:Key="SliderTrackValueFill" Color="#9C7434" />
+        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="#9C7434" />
+        <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="#9C7434" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillChecked" Color="#9C7434" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPointerOver" Color="#9C7434" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundFillCheckedPressed" Color="#9C7434" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeChecked" Color="#9C7434" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPointerOver" Color="#9C7434" />
+        <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeCheckedPressed" Color="#9C7434" />
+            </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- Pulsanti piatti della barra e dei pannelli -->
+    <Style Selector="Button.ie">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource IeInk}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="FontSize" Value="12.5" />
+    </Style>
+    <Style Selector="Button.ie.active">
+        <Setter Property="Foreground" Value="{DynamicResource IeGold}" />
+    </Style>
+    <Style Selector="Button.ie:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource IeHover}" />
+    </Style>
+    <Style Selector="Button.ie.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource IeGoldSoft}" />
+    </Style>
+    <Style Selector="Button.ie:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.ie:disabled">
+        <Setter Property="Opacity" Value="0.35" />
+    </Style>
+
+    <!-- Icone vettoriali: il tratto segue il colore del pulsante che le contiene -->
+    <Style Selector="Path.ico">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Stretch" Value="Uniform" />
+        <Setter Property="StrokeThickness" Value="1.7" />
+        <Setter Property="StrokeLineCap" Value="Round" />
+        <Setter Property="StrokeJoin" Value="Round" />
+        <Setter Property="Stroke" Value="{ReflectionBinding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+    </Style>
+    <!-- Dettaglio dorato delle icone duotone -->
+    <Style Selector="Path.ico.acc">
+        <Setter Property="Stroke" Value="{DynamicResource IeGold}" />
+        <Setter Property="StrokeThickness" Value="1.3" />
+        <Setter Property="Fill" Value="#38C9A24E" />
+    </Style>
+    <Style Selector="ToggleButton Path.ico">
+        <Setter Property="Stroke" Value="{ReflectionBinding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+    </Style>
+
+    <!-- Strumenti della toolbox: bottone 40 px con indicatore oro sullo strumento attivo -->
+    <Style Selector="Button.tool">
+        <Setter Property="Width" Value="40" />
+        <Setter Property="Height" Value="40" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.tool.active /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="BorderBrush" Value="{DynamicResource IeGold}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BoxShadow" Value="0 2 8 -2 #409C7434" />
+    </Style>
+
+    <!-- Pannelli fluttuanti con angoli morbidi e ombra -->
+    <Style Selector="Border.panel">
+        <Setter Property="Background" Value="{DynamicResource IeSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource IeLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+        <Setter Property="BoxShadow" Value="0 1 2 0 #14000000, 0 10 28 -10 #2E6B5A2B" />
+    </Style>
+    <Style Selector="TextBlock.header">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource IeMuted}" />
+        <Setter Property="Margin" Value="2,0,0,2" />
+    </Style>
+    <Style Selector="Border.divider">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Background" Value="{DynamicResource IeLine}" />
+        <Setter Property="Margin" Value="4,5" />
+    </Style>
+
+    <Style Selector="Slider /template/ Thumb">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{DynamicResource IeGold}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Slider">
+        <Setter Property="MinHeight" Value="22" />
+    </Style>
+    <Style Selector="ComboBox, TextBox">
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{DynamicResource IeLine}" />
+    </Style>
+    <Style Selector="Button.ie:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource IeHover}" />
+    </Style>
+
+    <!-- Schede del dock: intestazioni a capsula -->
+    <Style Selector="TabControl.dock TabItem">
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Margin" Value="2,0" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="Foreground" Value="{DynamicResource IeMuted}" />
+    </Style>
+    <Style Selector="TabControl.dock TabItem:selected">
+        <Setter Property="Foreground" Value="{DynamicResource IeGold}" />
+        <Setter Property="Background" Value="{DynamicResource IeGoldSoft}" />
+    </Style>
+    <Style Selector="TabControl.dock TabItem:selected /template/ Border#PART_SelectedPipe">
+        <Setter Property="IsVisible" Value="False" />
+    </Style>
+
+    <!-- Gruppi della barra opzioni: capsule con sfondo crema e pulsanti a segmenti -->
+    <Style Selector="Border.group">
+        <Setter Property="Background" Value="{DynamicResource IeCream}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource IeLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="11" />
+        <Setter Property="Padding" Value="3" />
+        <Setter Property="BoxShadow" Value="0 1 2 0 #0D000000" />
+    </Style>
+    <Style Selector="Border.vsep">
+        <Setter Property="Width" Value="1" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="Background" Value="{DynamicResource IeLine}" />
+    </Style>
+    <Style Selector="ToggleButton.seg">
+        <Setter Property="Width" Value="34" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource IeInk}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="ToggleButton.seg:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource IeHover}" />
+    </Style>
+    <Style Selector="ToggleButton.seg:checked /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource IeGold}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="ToggleButton.seg:checked">
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="ToggleButton.seg Path.ico">
+        <Setter Property="Stroke" Value="{ReflectionBinding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />
+    </Style>
+
+    <!-- Barra dei menu piatta -->
+    <Style Selector="Menu > MenuItem">
+        <Setter Property="Padding" Value="11,6" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Foreground" Value="{DynamicResource IeInk}" />
+    </Style>
+
+    <!-- Pulsanti dei dialoghi -->
+    <Style Selector="Button.dlg">
+        <Setter Property="Padding" Value="18,7" />
+        <Setter Property="CornerRadius" Value="9" />
+        <Setter Property="MinWidth" Value="84" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.dlg.primary /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource IeGold}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.dlg.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource IeGoldDark}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Struttura comune dei dialoghi: riga «etichetta + controllo» -->
+    <Style Selector="StackPanel.row">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="10" />
+    </Style>
+    <Style Selector="TextBlock.lbl">
+        <Setter Property="Width" Value="120" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{DynamicResource IeInk}" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Foreground" Value="{DynamicResource IeMuted}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.buttons">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="8" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{DynamicResource IeSurface}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource IeLine}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="12,8" />
+    </Style>
+</Styles>

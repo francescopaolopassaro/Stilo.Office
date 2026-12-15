@@ -1,0 +1,41 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Views.Images.PrintImageWindow"
+        Title="{sys:T img.print.title}"
+        Width="820" Height="600" MinWidth="640" MinHeight="460"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <Grid ColumnDefinitions="300,*" Margin="18" ColumnSpacing="18">
+        <StackPanel Spacing="12">
+            <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.printer}" /><ComboBox x:Name="PrinterBox" Width="150" /></StackPanel>
+            <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.copies}" /><NumericUpDown x:Name="CopiesBox" Minimum="1" Maximum="99" Value="1" FormatString="0" Width="150" /></StackPanel>
+            <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.paper}" /><ComboBox x:Name="PaperBox" Width="150" /></StackPanel>
+            <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.orient}" />
+                <ComboBox x:Name="OrientBox" Width="150" SelectedIndex="0">
+                    <ComboBoxItem Content="{sys:T img.print.auto}" />
+                    <ComboBoxItem Content="{sys:T img.print.portrait}" />
+                    <ComboBoxItem Content="{sys:T img.print.landscape}" />
+                </ComboBox></StackPanel>
+            <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.fit}" />
+                <ComboBox x:Name="FitBox" Width="150" SelectedIndex="0">
+                    <ComboBoxItem Content="{sys:T img.print.fit.fit}" />
+                    <ComboBoxItem Content="{sys:T img.print.fit.fill}" />
+                    <ComboBoxItem Content="{sys:T img.print.fit.actual}" />
+                </ComboBox></StackPanel>
+            <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.margin}" /><NumericUpDown x:Name="MarginBox" Minimum="0" Maximum="100" Value="10" FormatString="0" Width="150" /></StackPanel>
+            <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.dpi}" /><NumericUpDown x:Name="DpiBox" Minimum="30" Maximum="1200" Value="96" FormatString="0" Width="150" /></StackPanel>
+            <CheckBox x:Name="CenterBox" Content="{sys:T img.print.center}" IsChecked="True" />
+            <TextBlock x:Name="InfoText" Classes="hint" TextWrapping="Wrap" />
+            <StackPanel Spacing="8" Margin="0,10,0,0">
+                <Button Classes="dlg primary" Content="{sys:T img.print.print}" Click="OnPrint" HorizontalAlignment="Stretch" />
+                <Button Classes="dlg" Content="{sys:T img.print.savepdf}" Click="OnSavePdf" HorizontalAlignment="Stretch" />
+                <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnClose" HorizontalAlignment="Stretch" />
+            </StackPanel>
+        </StackPanel>
+        <Border Grid.Column="1" Classes="panel" Padding="14" CornerRadius="14"><ContentControl x:Name="PreviewHost" /></Border>
+    </Grid>
+</Window>

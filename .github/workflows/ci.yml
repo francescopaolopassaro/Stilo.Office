@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+          dotnet-quality: preview
+      - name: Restore
+        run: dotnet restore Stilo.Office.slnx
+      - name: Build
+        run: dotnet build Stilo.Office.slnx --no-restore -c Release --nologo
+      - name: Test
+        run: dotnet test Stilo.Office.slnx --no-build -c Release --nologo --filter "FullyQualifiedName!~Integration"
+        continue-on-error: true   # finché non esiste un progetto di test il comando non trova nulla da eseguire

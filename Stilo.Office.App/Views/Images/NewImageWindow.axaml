@@ -1,0 +1,55 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        x:Class="Stilo.Office.App.Views.Images.NewImageWindow"
+        Title="{sys:T img.new.title}"
+        Width="470" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <StackPanel Margin="24" Spacing="12">
+        <StackPanel Classes="row">
+            <TextBlock Classes="lbl" Width="96" Text="{sys:T img.new.name}" />
+            <TextBox x:Name="NameBox" Width="300" />
+        </StackPanel>
+        <StackPanel Classes="row">
+            <TextBlock Classes="lbl" Width="96" Text="{sys:T img.new.preset}" />
+            <ComboBox x:Name="PresetBox" Width="300" SelectionChanged="OnPresetChanged" />
+        </StackPanel>
+        <StackPanel Classes="row">
+            <TextBlock Classes="lbl" Width="96" Text="{sys:T img.new.width}" />
+            <NumericUpDown x:Name="WidthBox" Minimum="1" Maximum="16000" FormatString="0" Width="130" Value="1280" ValueChanged="OnSizeChanged" />
+            <TextBlock Classes="hint" Text="px" />
+        </StackPanel>
+        <StackPanel Classes="row">
+            <TextBlock Classes="lbl" Width="96" Text="{sys:T img.new.height}" />
+            <NumericUpDown x:Name="HeightBox" Minimum="1" Maximum="16000" FormatString="0" Width="130" Value="720" ValueChanged="OnSizeChanged" />
+            <TextBlock Classes="hint" Text="px" />
+            <Button Classes="ie" Click="OnSwap" ToolTip.Tip="{sys:T img.new.swap}">
+                <Path Data="M8 4l-4 4 4 4 M4 8h12a4 4 0 014 4 M16 20l4-4-4-4 M20 16H8a4 4 0 01-4-4"
+                      Width="18" Height="18" Stretch="Uniform"
+                      Stroke="{Binding $parent[Button].Foreground}"
+                      StrokeThickness="1.7" StrokeLineCap="Round" StrokeJoin="Round" />
+            </Button>
+        </StackPanel>
+        <StackPanel Classes="row">
+            <TextBlock Classes="lbl" Width="96" Text="" />
+            <TextBlock x:Name="InfoText" Classes="hint" />
+        </StackPanel>
+        <StackPanel Classes="row">
+            <TextBlock Classes="lbl" Width="96" Text="{sys:T img.new.bg}" />
+            <ComboBox x:Name="BackgroundBox" Width="200" SelectedIndex="0">
+                <ComboBoxItem Content="{sys:T img.new.bg.white}" />
+                <ComboBoxItem Content="{sys:T img.new.bg.black}" />
+                <ComboBoxItem Content="{sys:T img.new.bg.transparent}" />
+                <ComboBoxItem Content="{sys:T img.new.bg.cream}" />
+            </ComboBox>
+        </StackPanel>
+        <StackPanel Classes="buttons" Margin="0,8,0,0">
+            <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
+            <Button Classes="dlg primary" Content="{sys:T img.new.create}" IsDefault="True" Click="OnCreate" />
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -36,6 +36,7 @@ public partial class HomeView : UserControl
                 ".pptx" or ".potx" => ("#E7A66A", "#B4602A", "PPT"),
                 ".pdf" => ("#D98282", "#A33A3A", "PDF"),
                 ".vsdx" or ".vsd" or ".vdx" or ".vssx" or ".vstx" or ".mmd" or ".mermaid" or ".sdi" => ("#B79BF0", "#6D3FD6", "DGM"),
+                ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".tga" or ".psd" or ".sip" => ("#E3C06B", "#9C7434", "IMG"),
                 _ => ("#D9B25F", "#9C7434", ext.TrimStart('.').ToUpperInvariant() is { Length: > 0 and <= 4 } e ? e : "DOC"),
             };
 
@@ -101,6 +102,7 @@ public partial class HomeView : UserControl
         if (sender is not Control { Tag: string name }) return;
         if (Enum.TryParse<OfficeModule>(name, out var module) && module != OfficeModule.Home)
         {
+            if (module == OfficeModule.Images && TopLevel.GetTopLevel(this) is MainWindow mw) { mw.RequestNewImage(); return; }
             OfficeShellState.Instance.NewSession(module);
         }
     }

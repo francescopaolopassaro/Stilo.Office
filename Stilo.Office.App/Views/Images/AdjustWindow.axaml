@@ -1,0 +1,30 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        xmlns:local="using:Stilo.Office.App.Views.Images"
+        x:Class="Stilo.Office.App.Views.Images.AdjustWindow"
+        Width="470" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <StackPanel Margin="22" Spacing="10">
+        <ItemsControl x:Name="ParamList">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local:ParamVm">
+                    <Grid ColumnDefinitions="150,*,52" Margin="0,0,0,8">
+                        <TextBlock Classes="lbl" Width="NaN" Text="{Binding Label}" />
+                        <Slider Grid.Column="1" Minimum="{Binding Min}" Maximum="{Binding Max}" Value="{Binding Value}" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="hint" Text="{Binding Display}" HorizontalAlignment="Right" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <CheckBox x:Name="PreviewBox" IsChecked="True" Content="{sys:T img.adj.preview}" />
+        <StackPanel Classes="buttons">
+            <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
+            <Button Classes="dlg primary" Content="{sys:T btn.ok}" IsDefault="True" Click="OnOk" />
+        </StackPanel>
+    </StackPanel>
+</Window>

@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="using:Stilo.Office.App.Systems"
+             xmlns:local="using:Stilo.Office.App.Views.Images"
+             x:Class="Stilo.Office.App.Views.Images.ColorPanel">
+    <StackPanel Spacing="10">
+
+        <!-- Colori primo piano / sfondo, scambio, reimposta, esadecimale -->
+        <StackPanel Orientation="Horizontal" Spacing="10">
+            <local:ColorChips x:Name="Chips" />
+            <StackPanel Orientation="Horizontal" Spacing="2" VerticalAlignment="Center">
+                <Button Classes="ie" Click="OnSwap" ToolTip.Tip="{sys:T img.color.swap}">
+                    <Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconSwap}" />
+                </Button>
+                <Button Classes="ie" Click="OnReset" ToolTip.Tip="{sys:T img.color.reset}">
+                    <Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconReset}" />
+                </Button>
+            </StackPanel>
+            <TextBox x:Name="HexBox" Width="92" FontSize="12" VerticalAlignment="Center" TextChanged="OnHexChanged" />
+        </StackPanel>
+
+        <!-- Selettore saturazione/luminosità e tinta -->
+        <local:SvSquare x:Name="Sv" />
+        <local:HueStrip x:Name="Hue" />
+
+        <!-- Cursori RGB -->
+        <Grid ColumnDefinitions="16,*,34" RowDefinitions="Auto,Auto,Auto">
+            <TextBlock Grid.Row="0" Text="R" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource IeInk}" />
+            <Slider x:Name="RedSlider" Grid.Row="0" Grid.Column="1" Minimum="0" Maximum="255" VerticalAlignment="Center" />
+            <TextBlock x:Name="RedText" Grid.Row="0" Grid.Column="2" Classes="hint" TextAlignment="Right" />
+            <TextBlock Grid.Row="1" Text="G" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource IeInk}" />
+            <Slider x:Name="GreenSlider" Grid.Row="1" Grid.Column="1" Minimum="0" Maximum="255" VerticalAlignment="Center" />
+            <TextBlock x:Name="GreenText" Grid.Row="1" Grid.Column="2" Classes="hint" TextAlignment="Right" />
+            <TextBlock Grid.Row="2" Text="B" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource IeInk}" />
+            <Slider x:Name="BlueSlider" Grid.Row="2" Grid.Column="1" Minimum="0" Maximum="255" VerticalAlignment="Center" />
+            <TextBlock x:Name="BlueText" Grid.Row="2" Grid.Column="2" Classes="hint" TextAlignment="Right" />
+        </Grid>
+
+        <!-- Campioni -->
+        <TextBlock Classes="header" Text="{sys:T img.panel.swatches}" />
+        <ItemsControl x:Name="Swatches">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <WrapPanel />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local:SwatchVm">
+                    <Border Width="20" Height="20" Margin="0,0,4,4" CornerRadius="6" Background="{Binding Brush}"
+                            BorderBrush="{DynamicResource IeLine}" BorderThickness="1" Cursor="Hand"
+                            ToolTip.Tip="{Binding Hex}" PointerPressed="OnSwatchPressed" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Classes="ie" HorizontalAlignment="Left" Click="OnAddSwatch">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="+" />
+                <TextBlock Text="{sys:T img.swatch.add}" />
+            </StackPanel>
+        </Button>
+    </StackPanel>
+</UserControl>

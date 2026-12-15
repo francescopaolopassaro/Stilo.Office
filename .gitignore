@@ -16,3 +16,9 @@ Thumbs.db
 
 # Logs and local test files
 *.log
+
+# Stilo.Office.Images ha un repository proprio (github.com/francescopaolopassaro/Stilo.Office.Images)
+/Stilo.Office.Images/
+
+# Installer Velopack
+releases/

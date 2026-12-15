@@ -4,7 +4,7 @@
 
 ![Stilo Banner](/assets/StiloNero.png)
 
-Stilo Office is a **lightweight, elegant and free** office suite: write, calculate, present, draw diagrams and read PDFs in a single window, each document in its own tab. It is built with **Avalonia** (.NET 11) and reuses the **Stilo** components (Writer, Calc, Presentations, Pdf, Diagrams), hosted in a WebView as Blazor pages.
+Stilo Office is a **lightweight, elegant and free** office suite: write, calculate, present, draw diagrams, edit images and read PDFs in a single window, each document in its own tab. It is built with **Avalonia** (.NET 11) and reuses the **Stilo** components (Writer, Calc, Presentations, Pdf, Diagrams), hosted in a WebView as Blazor pages. The **Images** module is a native Avalonia editor (layers, masks, filters, smart objects, printing) powered by the [`Stilo.Office.Images`](https://www.nuget.org/packages/Stilo.Office.Images) NuGet package.
 
 > ⚠️ **Version 0.1.0 beta** — under active development; expect bugs and breaking changes.
 
@@ -42,6 +42,37 @@ dotnet run --project Stilo.Office.App
 # open one or more files (one tab each)
 dotnet run --project Stilo.Office.App -- document.docx sheet.xlsx
 ```
+
+## MCP server
+
+Enable it in **Settings → MCP** (a wizard checks the port and explains the firewall; nothing is changed automatically). The server listens only on `127.0.0.1` (Streamable HTTP, default port 8765) and requires a Bearer token.
+
+Client configuration (the *Copy client configuration* button produces it with your token):
+
+```json
+{
+  "mcpServers": {
+    "stilo-office": {
+      "type": "http",
+      "url": "http://127.0.0.1:8765/mcp",
+      "headers": { "Authorization": "Bearer <token>" }
+    }
+  }
+}
+```
+
+| Category | Default | Examples |
+|---|---|---|
+| Read | allow | `list_documents`, `image_info`, `image_get` |
+| Write | ask | `open_document`, `image_new`, `image_apply`, `image_draw`, `image_save` |
+| Delete | ask | `close_document`, `image_delete_layer` |
+| System | ask | `activate_document` |
+
+File paths are restricted to the allowed folders (Documents, Pictures, Downloads by default). Every call is logged.
+
+## Installers and releases
+
+`deploy/pack-installers.ps1` builds Velopack packages (Windows Setup.exe, Linux AppImage, macOS .app). GitHub Actions: `ci.yml` builds on every push; pushing a tag `v*` runs `release.yml`, which publishes the installers to a GitHub Release.
 
 ## Project layout
 

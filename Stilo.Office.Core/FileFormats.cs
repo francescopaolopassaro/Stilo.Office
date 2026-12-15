@@ -9,6 +9,7 @@ public enum OfficeModule
     Presentations,
     Pdf,
     Diagrams,
+    Images,
 }
 
 /// <summary>
@@ -22,6 +23,7 @@ public static class FileFormats
     public static readonly string[] PresentationExtensions = [".pptx", ".potx"];
     public static readonly string[] PdfExtensions = [".pdf"];
     public static readonly string[] DiagramsExtensions = [".vsdx", ".vsd", ".vdx", ".vssx", ".vstx", ".mmd", ".mermaid", ".sdi"];
+    public static readonly string[] ImageExtensions = [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tga", ".ico", ".psd", ".sip"];
 
     /// <summary>Tutte le estensioni da associare a Stilo Office su Windows / Linux / macOS.</summary>
     public static readonly string[] AllExtensions =
@@ -30,6 +32,7 @@ public static class FileFormats
             .Concat(PresentationExtensions)
             .Concat(PdfExtensions)
             .Concat(DiagramsExtensions)
+            .Concat(ImageExtensions)
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .OrderBy(e => e, StringComparer.OrdinalIgnoreCase)
             .ToArray();
@@ -44,6 +47,7 @@ public static class FileFormats
         ".pptx" or ".potx" => OfficeModule.Presentations,
         ".pdf" => OfficeModule.Pdf,
         ".vsdx" or ".vsd" or ".vdx" or ".vssx" or ".vstx" or ".mmd" or ".mermaid" or ".sdi" => OfficeModule.Diagrams,
+        ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".tga" or ".ico" or ".psd" or ".sip" => OfficeModule.Images,
         "" => OfficeModule.Home,
         _ => OfficeModule.Writer,
     };
@@ -59,6 +63,7 @@ public static class FileFormats
         OfficeModule.Presentations => "Presentazioni",
         OfficeModule.Pdf => "Pdf",
         OfficeModule.Diagrams => "Diagrammi",
+        OfficeModule.Images => "Immagini",
         _ => "Home",
     };
 }

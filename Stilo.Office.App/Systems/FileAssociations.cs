@@ -104,6 +104,7 @@ public static class FileAssociations
         OfficeModule.Presentations => "Presentazione Stilo",
         OfficeModule.Pdf => "Documento PDF Stilo",
         OfficeModule.Diagrams => "Diagramma Stilo",
+        OfficeModule.Images => "Immagine Stilo",
         _ => "Documento Stilo",
     };
 
@@ -119,6 +120,13 @@ public static class FileAssociations
         ".vsd" or ".vdx" => "application/vnd.visio",
         ".mmd" or ".mermaid" => "text/vnd.mermaid",
         ".sdi" => "application/x-stilo-diagram",
+        ".png" => "image/png",
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".gif" => "image/gif",
+        ".bmp" => "image/bmp",
+        ".tga" => "image/x-tga",
+        ".psd" => "image/vnd.adobe.photoshop",
+        ".sip" => "application/x-stilo-image",
         ".xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         ".xlsm" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.macroEnabled",
         ".xltx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.template",
@@ -136,22 +144,25 @@ public static class FileAssociations
         OfficeModule.Presentations => ProgIdPrefix + "Presentation",
         OfficeModule.Pdf => ProgIdPrefix + "Pdf",
         OfficeModule.Diagrams => ProgIdPrefix + "Diagrams",
+        OfficeModule.Images => ProgIdPrefix + "Images",
         _ => ProgIdPrefix + "Writer",
     };
 
     private static readonly string[] AllProgIds =
-        [ProgIdPrefix + "Writer", ProgIdPrefix + "Calc", ProgIdPrefix + "Presentation", ProgIdPrefix + "Pdf", ProgIdPrefix + "Diagrams", ProgId];
+        [ProgIdPrefix + "Writer", ProgIdPrefix + "Calc", ProgIdPrefix + "Presentation", ProgIdPrefix + "Pdf", ProgIdPrefix + "Diagrams", ProgIdPrefix + "Images", ProgId];
 
     private static string IconFileOf(string progId) =>
         progId == ProgIdPrefix + "Calc" ? "calc.ico" :
         progId == ProgIdPrefix + "Presentation" ? "presentation.ico" :
         progId == ProgIdPrefix + "Pdf" ? "pdf.ico" :
+        progId == ProgIdPrefix + "Images" ? "images.ico" :
         progId == ProgIdPrefix + "Diagrams" ? "diagrams.ico" : "writer.ico";
 
     private static string FriendlyProgName(string progId) =>
         progId == ProgIdPrefix + "Calc" ? "Foglio di calcolo Stilo Office" :
         progId == ProgIdPrefix + "Presentation" ? "Presentazione Stilo Office" :
         progId == ProgIdPrefix + "Pdf" ? "Documento PDF Stilo Office" :
+        progId == ProgIdPrefix + "Images" ? "Immagine Stilo Office" :
         progId == ProgIdPrefix + "Diagrams" ? "Diagramma Stilo Office" : "Documento Stilo Office";
 
     private static string ExePath() =>

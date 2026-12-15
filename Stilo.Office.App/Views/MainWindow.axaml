@@ -418,6 +418,21 @@
                         <TextBlock Text="{sys:T mod.diagrams}" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
                     </StackPanel>
                 </Button>
+
+                <Button x:Name="RailImages"
+                        Classes="rail"
+                        Tag="Images"
+                        ToolTip.Tip="{sys:T mod.images}"
+                        Click="OnRailModuleClick">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Width="20"
+                          Height="20"
+                          Stretch="Uniform"
+                          Fill="Transparent"
+                          Data="M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                        <TextBlock Text="{sys:T mod.images}" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Border>
 
@@ -426,7 +441,9 @@
             <!-- La WebView è un controllo nativo: sta sopra ai controlli Avalonia, quindi va nascosta
                  quando si vede la home (nessuna sessione attiva). Le sessioni restano vive sotto. -->
             <NativeWebView Name="WebView" Background="Transparent"
-                           IsVisible="{Binding HasActiveSession}" />
+                           IsVisible="{Binding ActiveIsWeb}" />
+            <!-- Moduli nativi Avalonia (Immagini): un controllo, non una pagina Blazor. -->
+            <Border x:Name="NativeHost" IsVisible="{Binding ActiveIsNative}" />
             <views:HomeView x:Name="Home" IsVisible="{Binding !HasActiveSession}" />
         </Grid>
     </DockPanel>

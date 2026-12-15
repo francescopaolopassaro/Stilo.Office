@@ -10,6 +10,9 @@ using Stilo.Office.App.Systems;
 using Stilo.Office.Blazor;
 using Stilo.Office.Blazor.Documents;
 using Stilo.Office.Core;
+using Stilo.Office.App.Views.Images;
+using Stilo.Office.Images.Engine;
+using Stilo.Office.Images.IO;
 
 namespace Stilo.Office.App.Views;
 
@@ -124,8 +127,18 @@ public partial class MainWindow : Window
         var module = await new NewDocumentWindow().ShowDialog<OfficeModule?>(this);
         if (module is { } m && m != OfficeModule.Home)
         {
+            if (m == OfficeModule.Images) { RequestNewImage(); return; }
             _state.NewSession(m);
         }
+    }
+
+    /// <summary>Nuova immagine: dialogo con nome, dimensioni e sfondo.</summary>
+    public async void RequestNewImage()
+    {
+        var spec = await new NewImageWindow().ShowDialog<NewImageSpec?>(this);
+        if (spec is null) return;
+        var session = _state.NewSession(OfficeModule.Images, null, spec.Name);
+        session.Document = new ImageDoc(spec.Width, spec.Height, spec.Background);
     }
 
     /// <summary>Apri file con il dialogo nativo; il modulo è scelto dall'estensione.</summary>
@@ -387,6 +400,20 @@ public partial class MainWindow : Window
                     await Task.Run(() => DocumentIO.WriteFile(target, bytes));
                     break;
                 }
+                case OfficeModule.Images:
+                {
+                    if (session.Document is not ImageDoc imageDoc) return false;
+                    bool reuse = !forceSaveAs && path is not null && ext is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".psd" or ".sip";
+                    if (!reuse)
+                    {
+                        path = await PickSaveFileAsync(
+                            Path.GetFileNameWithoutExtension(path ?? session.Title) + ".png", ImageIO.SaveExtensions);
+                        if (path is null) return false;
+                    }
+                    var target = path!;
+                    await Task.Run(() => ImageIO.Save(imageDoc, target));
+                    break;
+                }
                 default:
                     return false;
             }
@@ -476,6 +503,48 @@ public partial class MainWindow : Window
         }
     }
 
+    // ── Moduli nativi (Immagini) ─────────────────────────────────────────────────────────
+
+    private readonly Dictionary<Guid, ImageEditorView> _imageEditors = new();
+
+    /// <summary>Mostra l'editor della sessione Immagini attiva (creato al primo uso) e libera quelli delle sessioni chiuse.</summary>
+    private void RefreshNativeHost(OfficeSession? active)
+    {
+        foreach (var id in _imageEditors.Keys.Where(k => _state.Sessions.All(s => s.Id != k)).ToList())
+            _imageEditors.Remove(id);
+
+        if (active?.Module != OfficeModule.Images)
+        {
+            NativeHost.Child = null;
+            return;
+        }
+
+        if (!_imageEditors.TryGetValue(active.Id, out var editor))
+        {
+            try
+            {
+                var doc = active.Document as ImageDoc
+                          ?? (active.Path is { } p ? ImageIO.Load(p) : new ImageDoc(1280, 720, transparent: false));
+                active.Document = doc;
+                editor = new ImageEditorView(doc);
+                editor.DocumentModified += () => active.IsDirty = true;
+                _imageEditors[active.Id] = editor;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine("[Stilo.Office] Apertura immagine fallita: " + ex);
+                var name = active.Path is { } fp ? System.IO.Path.GetFileName(fp) : active.Title;
+                Dispatcher.UIThread.Post(async () =>
+                {
+                    _state.Close(active);
+                    await new ErrorWindow(Loc.T("img.open.err.title"), string.Format(Loc.T("img.open.err.head"), name), ex.Message).ShowDialog(this);
+                });
+                return;
+            }
+        }
+        NativeHost.Child = editor;
+    }
+
     private void OnShellChanged() => Dispatcher.UIThread.Post(RefreshChrome);
 
     private void RefreshChrome()
@@ -488,6 +557,8 @@ public partial class MainWindow : Window
         RailPresentations.Classes.Set("active", active?.Module == OfficeModule.Presentations);
         RailPdf.Classes.Set("active", active?.Module == OfficeModule.Pdf);
         RailDiagrams.Classes.Set("active", active?.Module == OfficeModule.Diagrams);
+        RailImages.Classes.Set("active", active?.Module == OfficeModule.Images);
+        RefreshNativeHost(active);
 
         Title = active is null ? "Stilo Office" : active.Title + " — Stilo Office";
     }

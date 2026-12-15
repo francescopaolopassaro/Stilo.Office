@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:sys="using:Stilo.Office.App.Systems"
+        xmlns:mcp="using:Stilo.Office.App.Mcp"
         x:Class="Stilo.Office.App.Views.SettingsWindow"
         Title="{sys:T settings.title}"
         Width="760"
@@ -130,6 +131,9 @@
                     </Border>
                 </StackPanel>
             </ScrollViewer>
+        </TabItem>
+        <TabItem Header="{sys:T mcp.tab}">
+            <mcp:McpSettingsPanel />
         </TabItem>
     </TabControl>
 </Window>

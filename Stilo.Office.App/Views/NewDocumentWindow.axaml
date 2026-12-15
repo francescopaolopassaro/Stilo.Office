@@ -87,6 +87,7 @@
                 </LinearGradientBrush>
             </Setter>
         </Style>
+        <Style Selector="Border.ico-images"><Setter Property="Background"><LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%"><GradientStop Color="#E3C06B" Offset="0" /><GradientStop Color="#9C7434" Offset="1" /></LinearGradientBrush></Setter></Style>
         <Style Selector="Border.ico-pdf">
             <Setter Property="Background">
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
@@ -201,6 +202,16 @@
                     </Border>
                     <TextBlock Classes="cardtitle" Text="{sys:T mod.diagrams}" />
                     <TextBlock Classes="carddesc" Text="{sys:T mod.diagrams.desc}" />
+                </StackPanel>
+            </Button>
+            <Button Classes="card" Tag="Images" Margin="9" Click="OnCardClick">
+                <StackPanel>
+                    <Border Classes="ico ico-images">
+                        <Path Width="22" Height="22" Stretch="Uniform" Fill="Transparent"
+                              Data="M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z" />
+                    </Border>
+                    <TextBlock Classes="cardtitle" Text="{sys:T mod.images}" />
+                    <TextBlock Classes="carddesc" Text="{sys:T mod.images.desc}" />
                 </StackPanel>
             </Button>
         </WrapPanel>

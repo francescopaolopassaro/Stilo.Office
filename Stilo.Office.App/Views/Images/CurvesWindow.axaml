@@ -1,0 +1,40 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:Stilo.Office.App.Systems"
+        xmlns:local="using:Stilo.Office.App.Views.Images"
+        x:Class="Stilo.Office.App.Views.Images.CurvesWindow"
+        Title="{sys:T img.adj.curves}"
+        Width="400" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource IeCream}">
+    <Window.Styles>
+        <StyleInclude Source="avares://StiloOffice/Views/Images/ImageTheme.axaml" />
+    </Window.Styles>
+    <StackPanel Margin="22" Spacing="12">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+            <TextBlock Classes="lbl" Text="{sys:T img.curves.channel}" VerticalAlignment="Center" />
+            <ComboBox x:Name="ChannelBox" Grid.Column="1" SelectedIndex="0" HorizontalAlignment="Stretch" SelectionChanged="OnChannel">
+                <ComboBoxItem Content="{sys:T img.curves.master}" />
+                <ComboBoxItem Content="{sys:T img.curves.red}" />
+                <ComboBoxItem Content="{sys:T img.curves.green}" />
+                <ComboBoxItem Content="{sys:T img.curves.blue}" />
+            </ComboBox>
+            <Button Grid.Column="2" Classes="dlg" Content="{sys:T img.curves.reset}" Click="OnReset" />
+        </Grid>
+        <Border Classes="card" Padding="12" HorizontalAlignment="Center">
+            <local:CurveEditor x:Name="Editor" />
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+            <Button Classes="dlg" Content="{sys:T img.curves.contrast}" Tag="contrast" Click="OnPreset" />
+            <Button Classes="dlg" Content="{sys:T img.curves.lighter}" Tag="lighter" Click="OnPreset" />
+            <Button Classes="dlg" Content="{sys:T img.curves.darker}" Tag="darker" Click="OnPreset" />
+            <Button Classes="dlg" Content="{sys:T img.curves.invert}" Tag="invert" Click="OnPreset" />
+        </StackPanel>
+        <TextBlock Classes="hint" Text="{sys:T img.curves.hint}" TextWrapping="Wrap" />
+        <CheckBox x:Name="PreviewBox" IsChecked="True" Content="{sys:T img.adj.preview}" />
+        <StackPanel Classes="buttons">
+            <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
+            <Button Classes="dlg primary" Content="{sys:T btn.ok}" IsDefault="True" Click="OnOk" />
+        </StackPanel>
+    </StackPanel>
+</Window>
