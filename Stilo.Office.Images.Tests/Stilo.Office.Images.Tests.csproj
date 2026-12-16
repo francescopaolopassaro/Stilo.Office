@@ -15,7 +15,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Stilo.Office.Images\Stilo.Office.Images.csproj" />
+    <!-- MaskOps è internal nel pacchetto: questo test gira nel repository Stilo.Office.Images -->
+    <Compile Remove="MaskOpsTests.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Stilo.Office.Images" Version="0.1.43" />
   </ItemGroup>
 
 </Project>
