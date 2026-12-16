@@ -117,7 +117,7 @@ public static class ImageTools
     }
 
     [McpServerTool(Name = "image_save", Title = "Salva immagine"), McpPerm(McpCategory.Write, usesPath: true)]
-    [Description("Salva l'immagine in un file (.png .jpg .bmp .gif .ico .psd .sip). Senza percorso usa quello del documento.")]
+    [Description("Salva l'immagine in un file (.png .jpg .bmp .gif .ico .tif .psd .sip). Senza percorso usa quello del documento.")]
     public static Task<string> Save(string id, [Description("Percorso assoluto di destinazione")] string? path = null) => Ui.Run(() =>
     {
         var s = AppTools.Find(id); var d = Doc(id); var target = path ?? s.Path ?? throw new McpException("Serve un percorso.");

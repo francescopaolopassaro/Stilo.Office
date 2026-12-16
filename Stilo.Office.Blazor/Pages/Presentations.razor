@@ -17,7 +17,10 @@
         {
             <Throbber />
         }
+        @if (!_opening)
+        {
         <StiloPresentation Value="@_doc.Deck"
+                           FileName="@Session.Title"
                            ValueChanged="OnChanged"
                            OnSave="OnSave"
                            Ribbon="_ribbon"
@@ -27,6 +30,7 @@
                            ShowAccessibilityButton="false"
                            DarkMode="false"
                            @key="_doc.Deck" />
+        }
     </div>
 </div>
 

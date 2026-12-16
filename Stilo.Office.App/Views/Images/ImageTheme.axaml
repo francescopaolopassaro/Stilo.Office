@@ -81,19 +81,27 @@
 
     <!-- Icone vettoriali: il tratto segue il colore del pulsante che le contiene -->
     <Style Selector="Path.ico">
-        <Setter Property="Width" Value="18" />
-        <Setter Property="Height" Value="18" />
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
         <Setter Property="Stretch" Value="Uniform" />
-        <Setter Property="StrokeThickness" Value="1.7" />
+        <Setter Property="StrokeThickness" Value="1.6" />
         <Setter Property="StrokeLineCap" Value="Round" />
         <Setter Property="StrokeJoin" Value="Round" />
         <Setter Property="Stroke" Value="{ReflectionBinding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
     </Style>
+    <!-- Icone della griglia 24: dimensione fissa e uguale per contorno e parte colorata, così combaciano -->
+    <Style Selector="Path.ico.g">
+        <Setter Property="Stretch" Value="None" />
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="RenderTransform" Value="scale(0.86)" />
+    </Style>
     <!-- Dettaglio dorato delle icone duotone -->
     <Style Selector="Path.ico.acc">
         <Setter Property="Stroke" Value="{DynamicResource IeGold}" />
-        <Setter Property="StrokeThickness" Value="1.3" />
-        <Setter Property="Fill" Value="#38C9A24E" />
+        <Setter Property="StrokeThickness" Value="1.4" />
+        <Setter Property="Fill" Value="#A6E0B65C" />
     </Style>
     <Style Selector="ToggleButton Path.ico">
         <Setter Property="Stroke" Value="{ReflectionBinding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" />

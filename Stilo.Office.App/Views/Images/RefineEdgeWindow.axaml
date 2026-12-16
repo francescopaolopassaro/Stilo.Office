@@ -3,8 +3,8 @@
         xmlns:sys="using:Stilo.Office.App.Systems"
         xmlns:local="using:Stilo.Office.App.Views.Images"
         x:Class="Stilo.Office.App.Views.Images.RefineEdgeWindow"
-        Title="{sys:T img.seltransform}"
-        Width="420" SizeToContent="Height" CanResize="False"
+        Title="{sys:T img.refine.title}"
+        Width="470" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource IeCream}">
     <Window.Styles>
@@ -14,7 +14,11 @@
         <local:OptionSlider x:Name="SmoothOpt" Label="{sys:T img.refine.smooth}" Minimum="0" Maximum="40" Value="0" Suffix=" px" />
         <local:OptionSlider x:Name="ShiftOpt" Label="{sys:T img.refine.shift}" Minimum="-50" Maximum="50" Value="0" Suffix=" px" />
         <local:OptionSlider x:Name="FeatherOpt" Label="{sys:T img.refine.feather}" Minimum="0" Maximum="100" Value="0" Suffix=" px" />
-        <local:OptionSlider x:Name="ContrastOpt" Label="{sys:T img.refine.contrast}" Minimum="0" Maximum="100" Value="0" Suffix="%" />        <StackPanel Classes="buttons">
+        <local:OptionSlider x:Name="ContrastOpt" Label="{sys:T img.refine.contrast}" Minimum="0" Maximum="100" Value="0" Suffix="%" />        <local:OptionSlider x:Name="EdgeOpt" Label="{sys:T img.refine.edge}" Minimum="0" Maximum="30" Value="0" Suffix=" px" />
+        <StackPanel Classes="row"><TextBlock Classes="lbl" Width="120" Text="{sys:T img.refine.view}" /><ComboBox x:Name="ViewBox" Width="250" MinHeight="40" /></StackPanel>
+        <StackPanel Classes="row"><TextBlock Classes="lbl" Width="120" Text="{sys:T img.refine.output}" /><ComboBox x:Name="OutBox" Width="250" /></StackPanel>
+        <CheckBox x:Name="DeconBox" Content="{sys:T img.refine.decon}" />
+        <StackPanel Classes="buttons">
             <Button Classes="dlg" Content="{sys:T btn.cancel}" IsCancel="True" Click="OnCancel" />
             <Button Classes="dlg primary" Content="{sys:T btn.ok}" IsDefault="True" Click="OnOk" />
         </StackPanel>

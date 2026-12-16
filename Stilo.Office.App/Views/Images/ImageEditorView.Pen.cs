@@ -11,7 +11,9 @@ namespace Stilo.Office.App.Views.Images;
 /// <summary>Penna e tracciati: clic = punto d'angolo, clic+trascina = punto con maniglie, clic sul primo punto chiude. Alt+clic su un punto: liscio/angolo.</summary>
 public sealed partial class ImageEditorView
 {
-    private enum PenDrag { None, NewAnchor, Anchor, In, Out }
+    private enum PenDrag { None, NewAnchor, Anchor, In, Out, Free }
+    private CheckBox? _penFree;
+    private readonly List<(double x, double y)> _penFreePts = [];
     private bool _penActive;
     private VectorPath? _penPath;
     private SubPath? _penSub;
@@ -21,6 +23,7 @@ public sealed partial class ImageEditorView
     private Border? _penBar;
     private ComboBox? _penCombo;
     private bool _penBusy;
+    private PathsPanel? _pathsPanel;
     private static readonly IPen PenLine = new Pen(new SolidColorBrush(Color.Parse("#9C7434")), 1.6);
     private static readonly IPen PenHandle = new Pen(new SolidColorBrush(Color.Parse("#7A6A4A")), 1);
     private static readonly IPen PenGhost = new Pen(new SolidColorBrush(Color.Parse("#9C7434")), 1, new DashStyle([4, 4], 0));
@@ -57,6 +60,7 @@ public sealed partial class ImageEditorView
         };
         var sp = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 6 };
         sp.Children.Add(_penCombo);
+        _penFree = new CheckBox { Content = Loc.T("img.path.freehand"), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }; sp.Children.Add(_penFree);
         sp.Children.Add(B("img.path.new", () => { _penPath = null; _penSub = null; _penSel = null; NewPenPath(); RefreshPenCombo(); Canvas.InvalidateVisual(); }));
         sp.Children.Add(B("img.path.fill", () => { if (_penPath is { IsEmpty: false }) { var c = _tools.Color; _doc.FillPath(_penPath, c.r, c.g, c.b, OpacityOpt.Value / 100); } }));
         sp.Children.Add(B("img.path.stroke", () => { if (_penPath is { IsEmpty: false }) { var c = _tools.Color; _doc.StrokePath(_penPath, _tools.Size, c.r, c.g, c.b, OpacityOpt.Value / 100); } }));
@@ -73,6 +77,7 @@ public sealed partial class ImageEditorView
         if (_penCombo is null) return;
         _penBusy = true; _penCombo.ItemsSource = _doc.Paths.Select(p => p.Name).ToList();
         _penCombo.SelectedIndex = _penPath is null ? -1 : _doc.Paths.IndexOf(_penPath); _penBusy = false;
+        _pathsPanel?.Refresh(_penPath);
     }
 
     private void NewPenPath()
@@ -96,7 +101,9 @@ public sealed partial class ImageEditorView
     {
         PenSync(); _doc.Checkpoint("path.edit");
         var alt = (_lastMods & KeyModifiers.Alt) != 0;
+        if ((_lastMods & KeyModifiers.Control) != 0 && _penPath is not null && _doc.AddPointOnPath(_penPath, x, y, PenTol) is { } added) { _penSel = added; Canvas.InvalidateVisual(); return; }
         if (_penPath is null) NewPenPath();
+        if (_penFree?.IsChecked == true) { _penFreePts.Clear(); _penFreePts.Add((x, y)); _penDrag = PenDrag.Free; Canvas.InvalidateVisual(); return; }
         // maniglie dell'ancora selezionata
         if (_penSel is { } sel)
         {
@@ -119,6 +126,7 @@ public sealed partial class ImageEditorView
 
     private void PenMove(double x, double y)
     {
+        if (_penDrag == PenDrag.Free) { var l = _penFreePts[^1]; if (Math.Abs(x - l.x) + Math.Abs(y - l.y) >= 1.5 * Px) _penFreePts.Add((x, y)); Canvas.InvalidateVisual(); return; }
         if (_penSel is not { } a || _penDrag == PenDrag.None) return;
         var alt = (_lastMods & KeyModifiers.Alt) != 0;
         switch (_penDrag)
@@ -137,6 +145,16 @@ public sealed partial class ImageEditorView
 
     private void PenUp(double x, double y)
     {
+        if (_penDrag == PenDrag.Free)
+        {
+            _penDrag = PenDrag.None;
+            if (_penFreePts.Count >= 3)
+            {
+                var sub = CurveFit.FitPolyline(_penFreePts, false, Math.Max(1.5, 2.5 * Px), 60);
+                if (sub.Anchors.Count > 1) { if (_penPath is null) NewPenPath(); _penPath!.Subpaths.Add(sub); _penSub = null; RefreshPenCombo(); }
+            }
+            _penFreePts.Clear(); Canvas.InvalidateVisual(); return;
+        }
         if (_penDrag == PenDrag.NewAnchor && _penSel is { } a && a.Out is { } o && Math.Abs(o.x - a.X) + Math.Abs(o.y - a.Y) < 3 * Px) { a.In = a.Out = null; }
         _penDrag = PenDrag.None; Canvas.InvalidateVisual();
     }
@@ -157,6 +175,7 @@ public sealed partial class ImageEditorView
     private void PenOverlay(DrawingContext ctx, Func<Point, Point> toScreen)
     {
         PenSync();
+        if (_penFreePts.Count > 1) { var fg = new StreamGeometry(); using (var c = fg.Open()) { c.BeginFigure(toScreen(new Point(_penFreePts[0].x, _penFreePts[0].y)), false); for (var i = 1; i < _penFreePts.Count; i++) c.LineTo(toScreen(new Point(_penFreePts[i].x, _penFreePts[i].y))); c.EndFigure(false); } ctx.DrawGeometry(null, new Pen(new SolidColorBrush(Color.Parse("#9C7434")), 2), fg); }
         if (_penPath is null) return;
         Point S(double x, double y) => toScreen(new Point(x, y));
         foreach (var (pts, closed) in _penPath.Flatten())
@@ -181,5 +200,57 @@ public sealed partial class ImageEditorView
                 }
                 ctx.DrawRectangle(selected ? PenLine.Brush : Brushes.White, PenLine, new Rect(p.X - 4, p.Y - 4, 8, 8));
             }
+    }
+}
+
+public sealed partial class ImageEditorView
+{
+    /// <summary>Attiva lo strumento associato a una scorciatoia (vedi <see cref="ImagePrefs.ToolDefaults"/>).</summary>
+    private void RunToolShortcut(string id)
+    {
+        switch (id)
+        {
+            case "brush": SelectTool(ToolKind.Brush); break;
+            case "pencil": SelectTool(ToolKind.Pencil); break;
+            case "eraser": SelectTool(ToolKind.Eraser); break;
+            case "clone": SelectTool(ToolKind.Clone); break;
+            case "pen": ActivatePen(); break;
+            case "heal": SelectTool(ToolKind.Heal); break;
+            case "smudge": SelectTool(ToolKind.Smudge); break;
+            case "fill": SelectTool(ToolKind.Fill); break;
+            case "picker": SelectTool(ToolKind.Picker); break;
+            case "line": SelectTool(ToolKind.Line); break;
+            case "rect": ActivateShape(ShapeKind.Rectangle); break;
+            case "ellipse": ActivateShape(ShapeKind.Ellipse); break;
+            case "shape": ActivateShape(); break;
+            case "pan": SelectTool(ToolKind.Pan); break;
+            case "text": ActivateText(); break;
+            case "move": SelectTool(ToolKind.Move); break;
+            case "crop": SelectTool(ToolKind.Crop); break;
+            case "wand": SelectTool(ToolKind.MagicWand); break;
+            case "select": ActivateSelect(); break;
+            case "lasso": ActivateSelect(SelKind.Lasso); break;
+            case "polygon": ActivateSelect(SelKind.Polygon); break;
+            case "gradient": ActivateGradient(); break;
+            case "persp": ActivatePersp(); break;
+            case "warp": ActivateWarp(); break;
+            case "puppet": ActivatePuppet(); break;
+        }
+    }
+}
+
+public sealed partial class ImageEditorView
+{
+    private async Task PrefsThenApplyAsync(Window owner)
+    {
+        if (await ExtraDialogs.PreferencesAsync(owner)) ApplyPrefsToView();
+    }
+
+    /// <summary>Applica le preferenze alla vista (righelli, griglia, unità, aggancio).</summary>
+    private void ApplyPrefsToView()
+    {
+        var p = ImagePrefs.Current;
+        Canvas.RulerUnit = p.RulerUnit; Canvas.GridSize = p.GridSize; Canvas.ShowRulers = p.ShowRulers; Canvas.ShowGrid = p.ShowGrid; Canvas.SnapToGuides = p.SnapToGuides;
+        Canvas.InvalidateVisual();
     }
 }

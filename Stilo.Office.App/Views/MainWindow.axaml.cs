@@ -95,6 +95,8 @@ public partial class MainWindow : Window
         Program.PendingLaunches.Clear();
         foreach (var arg in launchFiles)
         {
+            if (arg == "--new") { RequestNewDocument(); continue; }
+            if (arg.StartsWith("--template=", StringComparison.Ordinal)) { Stilo.Office.Blazor.Documents.TemplateFactory.Open(arg["--template=".Length..]); continue; }
             if (!File.Exists(arg)) continue;
             Console.WriteLine("[Stilo.Office] Apertura da riga di comando: " + arg);
             OpenPath(arg);
@@ -122,14 +124,11 @@ public partial class MainWindow : Window
     // ── Azioni della chrome ────────────────────────────────────────────────────────────────
 
     /// <summary>Nuovo documento: il wizard nativo sceglie il modulo.</summary>
-    public async void RequestNewDocument()
+    public void RequestNewDocument()
     {
-        var module = await new NewDocumentWindow().ShowDialog<OfficeModule?>(this);
-        if (module is { } m && m != OfficeModule.Home)
-        {
-            if (m == OfficeModule.Images) { RequestNewImage(); return; }
-            _state.NewSession(m);
-        }
+        // Niente dialogo: la home mostra l elenco delle app al posto dei modelli.
+        _state.ShowHome();
+        Home.ShowAppPicker();
     }
 
     /// <summary>Nuova immagine: dialogo con nome, dimensioni e sfondo.</summary>
@@ -403,7 +402,7 @@ public partial class MainWindow : Window
                 case OfficeModule.Images:
                 {
                     if (session.Document is not ImageDoc imageDoc) return false;
-                    bool reuse = !forceSaveAs && path is not null && ext is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".psd" or ".sip";
+                    bool reuse = !forceSaveAs && path is not null && ext is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".gif" or ".tif" or ".tiff" or ".psd" or ".sip";
                     if (!reuse)
                     {
                         path = await PickSaveFileAsync(
@@ -433,7 +432,7 @@ public partial class MainWindow : Window
         }
     }
 
-    private void OnRailHomeClick(object? sender, RoutedEventArgs e) => _state.ShowHome();
+    private void OnRailHomeClick(object? sender, RoutedEventArgs e) { Home.ShowTemplates(); _state.ShowHome(); }
 
     private void OnRailModuleClick(object? sender, RoutedEventArgs e)
     {

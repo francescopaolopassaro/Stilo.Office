@@ -474,7 +474,7 @@ public sealed partial class LayersPanel : UserControl
                 if (y < acc) break;
                 slot++;
             }
-        _doc.MoveLayerTo(from, _doc.Layers.Count - 1 - Math.Clamp(slot, 0, _doc.Layers.Count - 1));
+        _doc.MoveLayerReparent(from, _doc.Layers.Count - 1 - Math.Clamp(slot, 0, _doc.Layers.Count - 1));
     }
 
     private void BeginRename(LayerVm vm)
@@ -507,5 +507,51 @@ public sealed partial class LayersPanel : UserControl
     private void OnRenameLost(object? sender, RoutedEventArgs e)
     {
         if (Vm(sender) is { } vm) EndRename(vm, true);
+    }
+}
+
+public sealed partial class LayersPanel
+{
+    /// <summary>Livelli su cui agiscono Allinea/Distribuisci/Elimina: la selezione multipla, altrimenti il livello attivo.</summary>
+    private List<int> TargetIndices()
+    {
+        var sel = _doc.SelectedLayers.Select(l => _doc.Layers.IndexOf(l)).Where(i => i >= 0).ToList();
+        if (!sel.Contains(_doc.ActiveIndex) && sel.Count > 0 && _doc.SelectedLayers.Count == 0) sel.Add(_doc.ActiveIndex);
+        return sel.Count > 0 ? sel : [_doc.ActiveIndex];
+    }
+
+    private void OnAlignFlyoutOpening(object? sender, EventArgs e)
+    {
+        if (sender is not MenuFlyout f) return;
+        f.Items.Clear();
+        void Add(string key, Action act) { var mi = new MenuItem { Header = Stilo.Office.Core.Loc.T(key) }; mi.Click += (_, _) => act(); f.Items.Add(mi); }
+        if (ImageDoc.ReadShape(_doc.Active) is not null && TopLevel.GetTopLevel(this) is Window sw) { Add("img.shape.edit", () => _ = ExtraDialogs.EditShapeAsync(sw, _doc, _doc.Active)); Add("img.shape.editpath", () => _doc.ShapeToPath(_doc.Active)); f.Items.Add(new Separator()); }
+        if (_doc.Active.GradientSpec is not null && TopLevel.GetTopLevel(this) is Window gw2) { Add("img.grad.edit", () => _ = ExtraDialogs.GradientAsync(gw2, _doc, _doc.Active, (0, 0, 0), (255, 255, 255))); f.Items.Add(new Separator()); }
+        if (ImageDoc.ReadFill(_doc.Active) is not null && TopLevel.GetTopLevel(this) is Window fw) { Add("img.fill.edit", () => _ = ExtraDialogs.EditFillAsync(fw, _doc, _doc.Active)); f.Items.Add(new Separator()); }
+        Add("img.align.left", () => _doc.AlignLayers(TargetIndices(), AlignEdge.Left));
+        Add("img.align.hcenter", () => _doc.AlignLayers(TargetIndices(), AlignEdge.HCenter));
+        Add("img.align.right", () => _doc.AlignLayers(TargetIndices(), AlignEdge.Right));
+        f.Items.Add(new Separator());
+        Add("img.align.top", () => _doc.AlignLayers(TargetIndices(), AlignEdge.Top));
+        Add("img.align.vcenter", () => _doc.AlignLayers(TargetIndices(), AlignEdge.VCenter));
+        Add("img.align.bottom", () => _doc.AlignLayers(TargetIndices(), AlignEdge.Bottom));
+        f.Items.Add(new Separator());
+        Add("img.align.disth", () => _doc.DistributeLayers(TargetIndices(), true));
+        Add("img.align.distv", () => _doc.DistributeLayers(TargetIndices(), false));
+        f.Items.Add(new Separator());
+        f.Items.Add(new Separator());
+        Add("img.link.link", () => _doc.LinkLayers(TargetIndices()));
+        Add("img.link.unlink", () => _doc.UnlinkLayers(TargetIndices()));
+        f.Items.Add(new Separator());
+        if (TopLevel.GetTopLevel(this) is Window cw)
+            Add("img.comp.save", async () => { var n = await ExtraDialogs.AskTextAsync(cw, Stilo.Office.Core.Loc.T("img.comp.save"), Stilo.Office.Core.Loc.T("img.comp.name"), string.Format(Stilo.Office.Core.Loc.T("img.comp.default"), _doc.Comps.Count + 1)); if (n is not null) _doc.SaveComp(n); });
+        foreach (var c in _doc.Comps.ToList())
+        {
+            var cn = c.Name;
+            var ap = new MenuItem { Header = string.Format(Stilo.Office.Core.Loc.T("img.comp.apply"), cn) }; ap.Click += (_, _) => _doc.ApplyComp(cn); f.Items.Add(ap);
+            var dl = new MenuItem { Header = string.Format(Stilo.Office.Core.Loc.T("img.comp.delete"), cn) }; dl.Click += (_, _) => _doc.DeleteComp(cn); f.Items.Add(dl);
+        }
+        f.Items.Add(new Separator());
+        Add("img.layer.delsel", () => { _doc.DeleteLayers(TargetIndices()); _doc.SelectedLayers.Clear(); });
     }
 }

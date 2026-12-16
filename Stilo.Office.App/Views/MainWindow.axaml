@@ -181,6 +181,9 @@
                                FontWeight="SemiBold"
                                FontSize="17"
                                VerticalAlignment="Center" />
+                    <Button Classes="ghost" Padding="10,4" Margin="6,0,0,0" Click="OnRailHomeClick" IsVisible="{Binding HasActiveSession}" ToolTip.Tip="{sys:T home.back.tip}">
+                        <StackPanel Orientation="Horizontal" Spacing="6"><Path Width="14" Height="14" Stretch="Uniform" Stroke="#9C7434" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="M15 5l-7 7 7 7" /><TextBlock Text="{sys:T home.back}" VerticalAlignment="Center" /></StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <!-- Menu a tendina separati (File / Stampa / Strumenti / Aiuto) -->

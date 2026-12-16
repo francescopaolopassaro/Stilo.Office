@@ -3,8 +3,7 @@ namespace Stilo.Office.Core;
 /// <summary>Stato della configurazione guidata iniziale (mostrata al primo avvio, richiamabile dalle Impostazioni).</summary>
 public static class OfficeSetup
 {
-    private static string Marker => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StiloOffice", "setup.done");
+    private static string Marker => AppData.File("setup.done");
 
     public static bool IsDone
     {

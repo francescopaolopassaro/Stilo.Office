@@ -19,9 +19,13 @@ public sealed partial class ResizeImageWindow : Window
 
     public ResizeImageWindow() : this(1, 1) { }
 
-    public ResizeImageWindow(int width, int height)
+    /// <summary>Risoluzione scelta nel dialogo (pixel per pollice).</summary>
+    public double Dpi => _dpi;
+
+    public ResizeImageWindow(int width, int height, double dpi = 0)
     {
         InitializeComponent();
+        if (dpi >= 1) _dpi = Math.Clamp(dpi, 1, 2400);
         (_origW, _origH, _pxW, _pxH) = (width, height, width, height);
         _ratio = (double)width / height;
         Refresh();

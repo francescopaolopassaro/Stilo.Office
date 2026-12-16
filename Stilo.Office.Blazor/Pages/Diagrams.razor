@@ -14,6 +14,8 @@
         {
             <Throbber />
         }
+        @if (!_opening)
+        {
         <StiloDiagrams @ref="_comp"
                        Value="@_doc.Bytes"
                        FileName="@_doc.FileName"
@@ -26,6 +28,7 @@
                        ShowAccessibilityButton="false"
                        DarkMode="false"
                        @key="_doc.Bytes" />
+        }
     </div>
 </div>
 

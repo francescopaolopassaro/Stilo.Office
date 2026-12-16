@@ -14,11 +14,11 @@ public enum McpPolicy { Off, Ask, Allow }
 /// <summary>Una chiamata registrata nel registro.</summary>
 public sealed record McpAuditEntry(DateTime Time, string Tool, McpCategory Category, string Summary, string Outcome);
 
-/// <summary>Impostazioni del server MCP, salvate in %LOCALAPPDATA%/StiloOffice/mcp.json.</summary>
+/// <summary>Impostazioni del server MCP, salvate in %LOCALAPPDATA%/StiloOffice.Data/mcp.json.</summary>
 public sealed class McpSettings
 {
-    private static readonly string FilePath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StiloOffice", "mcp.json");
-    private static readonly string AuditPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StiloOffice", "mcp-audit.log");
+    private static readonly string FilePath = Stilo.Office.Core.AppData.File("mcp.json");
+    private static readonly string AuditPath = Stilo.Office.Core.AppData.File("mcp-audit.log");
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true, Converters = { new JsonStringEnumConverter() } };
 
     public static McpSettings Instance { get; } = Load();

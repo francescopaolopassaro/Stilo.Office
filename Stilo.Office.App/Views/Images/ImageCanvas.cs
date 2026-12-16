@@ -49,6 +49,8 @@ public sealed class ImageCanvas : Control
     // Righelli, guide e griglia
     public const double RulerSize = 20;
     public bool ShowRulers { get; set; }
+    /// <summary>Unità dei righelli: 0 pixel, 1 centimetri, 2 pollici (usano la risoluzione del documento, 72 se non impostata).</summary>
+    public int RulerUnit { get; set; }
     public bool ShowGrid { get; set; }
     public bool SnapToGuides { get; set; } = true;
     public double GridSize { get; set; } = 32;
@@ -130,6 +132,17 @@ public sealed class ImageCanvas : Control
     // ── Vista ───────────────────────────────────────────────────────────────────
 
     public void FitToView() { _userView = false; FitToView(Bounds.Size); }
+
+    /// <summary>Centra la vista sul punto (pixel immagine) mantenendo lo zoom.</summary>
+    public void CenterOn(double ix, double iy)
+    {
+        _userView = true;
+        Origin = new Point(Bounds.Width / 2 - ix * Zoom, Bounds.Height / 2 - iy * Zoom);
+        InvalidateVisual();
+    }
+
+    /// <summary>Parte di immagine visibile (pixel immagine), non ritagliata ai bordi del documento.</summary>
+    public Rect VisibleImageRect() => new(-Origin.X / Zoom, -Origin.Y / Zoom, Bounds.Width / Zoom, Bounds.Height / Zoom);
 
     private void FitToView(Size area)
     {
@@ -217,19 +230,21 @@ public sealed class ImageCanvas : Control
     {
         var w = Bounds.Width; var h = Bounds.Height; var tf = new Typeface("Segoe UI");
         context.FillRectangle(RulerBg, new Rect(0, 0, w, RulerSize)); context.FillRectangle(RulerBg, new Rect(0, 0, RulerSize, h));
-        double step = 1; foreach (var s in new[] { 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000 }) { step = s; if (s * Zoom >= 50) break; }
+        var dpi = _doc is { Dpi: >= 1 } ? _doc.Dpi : 72; var k = RulerUnit switch { 1 => dpi / 2.54, 2 => dpi, _ => 1.0 }; var z = Zoom * k;
+        double step = 1; foreach (var s in (RulerUnit == 0 ? new[] { 1.0, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000 } : new[] { 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500 })) { step = s; if (s * z >= 50) break; }
         var minor = step / 5;
-        for (var v = Math.Floor((RulerSize - Origin.X) / Zoom / minor) * minor; Origin.X + v * Zoom < w; v += minor)
+        string Lbl(double v) => RulerUnit == 0 ? ((int)Math.Round(v)).ToString() : Math.Round(v, 2).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        for (var v = Math.Floor((RulerSize - Origin.X) / z / minor) * minor; Origin.X + v * z < w; v += minor)
         {
-            var sx = Origin.X + v * Zoom; if (sx < RulerSize) continue; var major = Math.Abs(v / step - Math.Round(v / step)) < 1e-6;
+            var sx = Origin.X + v * z; if (sx < RulerSize) continue; var major = Math.Abs(v / step - Math.Round(v / step)) < 1e-6;
             context.DrawLine(RulerTick, new Point(sx, RulerSize), new Point(sx, major ? 4 : RulerSize - 6));
-            if (major) context.DrawText(new FormattedText(((int)Math.Round(v)).ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, RulerInk), new Point(sx + 2, 2));
+            if (major) context.DrawText(new FormattedText(Lbl(v), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, RulerInk), new Point(sx + 2, 2));
         }
-        for (var v = Math.Floor((RulerSize - Origin.Y) / Zoom / minor) * minor; Origin.Y + v * Zoom < h; v += minor)
+        for (var v = Math.Floor((RulerSize - Origin.Y) / z / minor) * minor; Origin.Y + v * z < h; v += minor)
         {
-            var sy = Origin.Y + v * Zoom; if (sy < RulerSize) continue; var major = Math.Abs(v / step - Math.Round(v / step)) < 1e-6;
+            var sy = Origin.Y + v * z; if (sy < RulerSize) continue; var major = Math.Abs(v / step - Math.Round(v / step)) < 1e-6;
             context.DrawLine(RulerTick, new Point(RulerSize, sy), new Point(major ? 4 : RulerSize - 6, sy));
-            if (major) { using (context.PushTransform(Matrix.CreateTranslation(2, sy + 2))) using (context.PushTransform(Matrix.CreateRotation(Math.PI / 2) * Matrix.CreateTranslation(0, 0))) { } context.DrawText(new FormattedText(((int)Math.Round(v)).ToString(), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, RulerInk), new Point(1, sy + 1)); }
+            if (major) { using (context.PushTransform(Matrix.CreateTranslation(2, sy + 2))) using (context.PushTransform(Matrix.CreateRotation(Math.PI / 2) * Matrix.CreateTranslation(0, 0))) { } context.DrawText(new FormattedText(Lbl(v), System.Globalization.CultureInfo.InvariantCulture, FlowDirection.LeftToRight, tf, 9, RulerInk), new Point(1, sy + 1)); }
         }
         context.DrawRectangle(RulerBg, null, new Rect(0, 0, RulerSize, RulerSize));
     }

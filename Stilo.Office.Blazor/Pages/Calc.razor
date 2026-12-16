@@ -16,6 +16,8 @@
         {
             <Throbber />
         }
+        @if (!_opening && _doc.Engine is not null)
+        {
         <StiloCalc Value="@_doc.Engine"
                    Height="100%"
                    OnChanged="OnChanged"
@@ -26,6 +28,7 @@
                    ShowAccessibilityButton="false"
                    DarkMode="false"
                    @key="_doc.Engine" />
+        }
     </div>
 </div>
 

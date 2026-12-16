@@ -30,7 +30,10 @@
 
                 <Menu VerticalAlignment="Center">
                     <MenuItem Header="{sys:T img.menu.edit}">
+                        <MenuItem Header="{sys:T img.pref.menu}" Tag="prefs" Click="OnMenu" />
                         <MenuItem Header="{sys:T img.print.menu}" Tag="print" Click="OnMenu" InputGesture="Ctrl+P" />
+                        <MenuItem Header="{sys:T img.webexp.menu}" Tag="webexport" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.batch.menu}" Tag="batch" Click="OnMenu" />
                         <Separator />
                         <MenuItem Header="{sys:T img.e.undo}" Tag="undo" Click="OnMenu" />
                         <MenuItem Header="{sys:T img.e.redo}" Tag="redo" Click="OnMenu" />
@@ -56,6 +59,10 @@
                         <MenuItem Header="{sys:T img.g.canvas}" Tag="canvas" Click="OnMenu" />
                         <MenuItem Header="{sys:T img.g.crop}" Tag="crop" Click="OnMenu" />
                         <MenuItem Header="{sys:T img.g.trim}" Tag="trim" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.straighten.menu}" Tag="straighten" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.cas.menu}" Tag="cas" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.match.menu}" Tag="matchcolor" Click="OnMenu" />
+                        <MenuItem Header="{sys:T img.decon.menu}" Tag="decon" Click="OnMenu" />
                         <MenuItem Header="{sys:T img.g.flatten}" Tag="flatten" Click="OnMenu" />
                     </MenuItem>
                     <MenuItem Header="{sys:T img.menu.layer}">
@@ -106,6 +113,11 @@
                     </MenuItem>
                     <MenuItem Header="{sys:T img.menu.view}">
                         <MenuItem Header="{sys:T img.view.rulers}" Tag="viewrulers" Click="OnMenu" ToggleType="CheckBox" InputGesture="Ctrl+R" />
+                        <MenuItem Header="{sys:T img.view.rulerunit}">
+                            <MenuItem Header="{sys:T img.ruler.px}" Tag="rulerunit:0" Click="OnMenu" />
+                            <MenuItem Header="{sys:T img.ruler.cm}" Tag="rulerunit:1" Click="OnMenu" />
+                            <MenuItem Header="{sys:T img.ruler.in}" Tag="rulerunit:2" Click="OnMenu" />
+                        </MenuItem>
                         <MenuItem Header="{sys:T img.view.grid}" Tag="viewgrid" Click="OnMenu" ToggleType="CheckBox" />
                         <MenuItem Header="{sys:T img.view.snap}" Tag="viewsnap" Click="OnMenu" ToggleType="CheckBox" IsChecked="True" />
                         <MenuItem Header="{sys:T img.view.guide.h}" Tag="guideh" Click="OnMenu" />
@@ -191,17 +203,20 @@
         <!-- Strumenti di selezione e testo: striscia orizzontale sotto il menu -->
         <Border x:Name="TopTools" DockPanel.Dock="Top" Background="{DynamicResource IeSurface}" BorderBrush="{DynamicResource IeLine}" BorderThickness="0,0,0,1" Padding="10,3">
             <StackPanel x:Name="ToolBoxTop" Orientation="Horizontal" Spacing="3">
-                <Button Classes="ie tool" Tag="Move" Click="OnTool" ToolTip.Tip="{sys:T img.tool.move}"><Panel><Path Classes="ico acc" Data="{StaticResource IconMoveA}" /><Path Classes="ico" Data="{StaticResource IconMove}" /></Panel></Button>
-                <Button Classes="ie tool" Tag="Crop" Click="OnTool" ToolTip.Tip="{sys:T img.tool.crop}"><Panel><Path Classes="ico acc" Data="{StaticResource IconCropA}" /><Path Classes="ico" Data="{StaticResource IconCrop}" /></Panel></Button>
-                <Button x:Name="SelectBtn" Classes="ie tool" Tag="RectSelect" Click="OnTool" ToolTip.Tip="{sys:T img.tool.select}"><Panel><Path Classes="ico acc" Data="{StaticResource IconSelectA}" /><Path Classes="ico" Data="{StaticResource IconSelect}" /></Panel></Button>
-                <Button Classes="ie tool" Tag="MagicWand" Click="OnTool" ToolTip.Tip="{sys:T img.tool.wand}"><Panel><Path Classes="ico acc" Data="{StaticResource IconWandA}" /><Path Classes="ico" Data="{StaticResource IconWand}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Move" Click="OnTool" ToolTip.Tip="{sys:T img.tool.move}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconMoveA}" /><Path Classes="ico g" Data="{StaticResource IconMove}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Crop" Click="OnTool" ToolTip.Tip="{sys:T img.tool.crop}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconCropA}" /><Path Classes="ico g" Data="{StaticResource IconCrop}" /></Panel></Button>
+                <Button x:Name="PerspBtn" Classes="ie tool" Tag="Persp" Click="OnTool" ToolTip.Tip="{sys:T img.tool.persp}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconPerspA}" /><Path Classes="ico g" Data="{StaticResource IconPersp}" /></Panel></Button>
+                <Button x:Name="WarpBtn" Classes="ie tool" Tag="Warp" Click="OnTool" ToolTip.Tip="{sys:T img.tool.warp}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconWarpA}" /><Path Classes="ico g" Data="{StaticResource IconWarp}" /></Panel></Button>
+                <Button x:Name="PuppetBtn" Classes="ie tool" Tag="Puppet" Click="OnTool" ToolTip.Tip="{sys:T img.tool.puppet}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconPuppetA}" /><Path Classes="ico g" Data="{StaticResource IconPuppet}" /></Panel></Button>
+                <Button x:Name="SelectBtn" Classes="ie tool" Tag="RectSelect" Click="OnTool" ToolTip.Tip="{sys:T img.tool.select}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconSelectA}" /><Path Classes="ico g" Data="{StaticResource IconSelect}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="MagicWand" Click="OnTool" ToolTip.Tip="{sys:T img.tool.wand}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconWandA}" /><Path Classes="ico g" Data="{StaticResource IconWand}" /></Panel></Button>
                 <Border Classes="divider" Width="1" Height="22" Margin="6,0" />
-                <Button x:Name="TextBtn" Classes="ie tool" Tag="Text" Click="OnTool" ToolTip.Tip="{sys:T img.tool.text}"><Panel><Path Classes="ico acc" Data="{StaticResource IconTextA}" /><Path Classes="ico" Data="{StaticResource IconText}" /></Panel></Button>
-                <Button Classes="ie tool" Tag="Line" Click="OnTool" ToolTip.Tip="{sys:T img.tool.line}"><Panel><Path Classes="ico acc" Data="{StaticResource IconLineA}" /><Path Classes="ico" Data="{StaticResource IconLine}" /></Panel></Button>
-                <Button Classes="ie tool" Tag="Pen" Click="OnTool" ToolTip.Tip="{sys:T img.tool.pen}"><Path Classes="ico" Data="M12 3l4.5 8.5L12 21 7.5 11.5z M12 11.5v2.5" /></Button>
-                <Button x:Name="ShapeBtn" Classes="ie tool" Tag="Shape" Click="OnTool" ToolTip.Tip="{sys:T img.tool.shape}"><Panel><Path Classes="ico acc" Data="{StaticResource IconRectA}" /><Path Classes="ico" Data="{StaticResource IconRect}" /></Panel></Button>
+                <Button x:Name="TextBtn" Classes="ie tool" Tag="Text" Click="OnTool" ToolTip.Tip="{sys:T img.tool.text}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconTextA}" /><Path Classes="ico g" Data="{StaticResource IconText}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Line" Click="OnTool" ToolTip.Tip="{sys:T img.tool.line}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconLineA}" /><Path Classes="ico g" Data="{StaticResource IconLine}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Pen" Click="OnTool" ToolTip.Tip="{sys:T img.tool.pen}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconPenA}" /><Path Classes="ico g" Data="{StaticResource IconPen}" /></Panel></Button>
+                <Button x:Name="ShapeBtn" Classes="ie tool" Tag="Shape" Click="OnTool" ToolTip.Tip="{sys:T img.tool.shape}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconRectA}" /><Path Classes="ico g" Data="{StaticResource IconRect}" /></Panel></Button>
                 <Border Classes="divider" Width="1" Height="22" Margin="6,0" />
-                <Button Classes="ie tool" Tag="Pan" Click="OnTool" ToolTip.Tip="{sys:T img.tool.pan}"><Panel><Path Classes="ico acc" Data="{StaticResource IconPanA}" /><Path Classes="ico" Data="{StaticResource IconPan}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Pan" Click="OnTool" ToolTip.Tip="{sys:T img.tool.pan}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconPanA}" /><Path Classes="ico g" Data="{StaticResource IconPan}" /></Panel></Button>
             </StackPanel>
         </Border>
 
@@ -337,12 +352,13 @@
         <!-- Toolbox -->
         <Border DockPanel.Dock="Left" Classes="panel" Margin="12,10,0,12" Padding="6" VerticalAlignment="Top">
             <StackPanel x:Name="ToolBox" Spacing="3" Width="44">
-                <Button Classes="ie tool" Tag="Brush" Click="OnTool" ToolTip.Tip="{sys:T img.tool.brush}"><Panel><Path Classes="ico acc" Data="{StaticResource IconBrushA}" /><Path Classes="ico" Data="{StaticResource IconBrush}" /></Panel></Button>
-                <Button Classes="ie tool" Tag="Pencil" Click="OnTool" ToolTip.Tip="{sys:T img.tool.pencil}"><Panel><Path Classes="ico acc" Data="{StaticResource IconPencilA}" /><Path Classes="ico" Data="{StaticResource IconPencil}" /></Panel></Button>
-                <Button Classes="ie tool" Tag="Eraser" Click="OnTool" ToolTip.Tip="{sys:T img.tool.eraser}"><Panel><Path Classes="ico acc" Data="{StaticResource IconEraserA}" /><Path Classes="ico" Data="{StaticResource IconEraser}" /></Panel></Button>
-                <Button Classes="ie tool" Tag="MagicEraser" Click="OnTool" ToolTip.Tip="{sys:T img.tool.magiceraser}"><Path Classes="ico" Data="M7 21h9 M5 13l8-8 6 6-5 5 M18 3v4 M16 5h4 M4 3v3 M2.5 4.5h3" /></Button>
-                <Button Classes="ie tool" Tag="Fill" Click="OnTool" ToolTip.Tip="{sys:T img.tool.fill}"><Panel><Path Classes="ico acc" Data="{StaticResource IconFillA}" /><Path Classes="ico" Data="{StaticResource IconFill}" /></Panel></Button>
-                <Button Classes="ie tool" Tag="Picker" Click="OnTool" ToolTip.Tip="{sys:T img.tool.picker}"><Panel><Path Classes="ico acc" Data="{StaticResource IconPickerA}" /><Path Classes="ico" Data="{StaticResource IconPicker}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Brush" Click="OnTool" ToolTip.Tip="{sys:T img.tool.brush}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconBrushA}" /><Path Classes="ico g" Data="{StaticResource IconBrush}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Pencil" Click="OnTool" ToolTip.Tip="{sys:T img.tool.pencil}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconPencilA}" /><Path Classes="ico g" Data="{StaticResource IconPencil}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Eraser" Click="OnTool" ToolTip.Tip="{sys:T img.tool.eraser}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconEraserA}" /><Path Classes="ico g" Data="{StaticResource IconEraser}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="MagicEraser" Click="OnTool" ToolTip.Tip="{sys:T img.tool.magiceraser}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconMagicEraserA}" /><Path Classes="ico g" Data="{StaticResource IconMagicEraser}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Fill" Click="OnTool" ToolTip.Tip="{sys:T img.tool.fill}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconFillA}" /><Path Classes="ico g" Data="{StaticResource IconFill}" /></Panel></Button>
+                <Button x:Name="GradBtn" Classes="ie tool" Tag="Gradient" Click="OnTool" ToolTip.Tip="{sys:T img.tool.gradient}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconGradientA}" /><Path Classes="ico g" Data="{StaticResource IconGradient}" /></Panel></Button>
+                <Button Classes="ie tool" Tag="Picker" Click="OnTool" ToolTip.Tip="{sys:T img.tool.picker}"><Panel><Path Classes="ico acc g" Data="{StaticResource IconPickerA}" /><Path Classes="ico g" Data="{StaticResource IconPicker}" /></Panel></Button>
             </StackPanel>
         </Border>
 
@@ -357,6 +373,21 @@
                 <TabItem Header="{sys:T img.panel.color}">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ContentControl x:Name="ColorHost" Margin="12,10,12,12" />
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{sys:T img.panel.paths}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ContentControl x:Name="PathsHost" Margin="12,10,12,12" />
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{sys:T img.panel.navigator}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ContentControl x:Name="NavHost" Margin="12,10,12,12" />
+                    </ScrollViewer>
+                </TabItem>
+                <TabItem Header="{sys:T img.panel.info}">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ContentControl x:Name="InfoHost" Margin="12,10,12,12" />
                     </ScrollViewer>
                 </TabItem>
                 <TabItem Header="{sys:T img.panel.history}">

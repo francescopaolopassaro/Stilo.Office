@@ -4,7 +4,7 @@ namespace Stilo.Office.Core;
 
 /// <summary>
 /// File recenti: elenco dei documenti aperti/salvati, persistito in JSON
-/// (%LOCALAPPDATA%/StiloOffice/recenti.json). Condiviso tra chrome nativa (menu Stilo, home)
+/// (%LOCALAPPDATA%/StiloOffice.Data/recenti.json). Condiviso tra chrome nativa (menu Stilo, home)
 /// e aperture da riga di comando/associazioni; le notifiche passano per <see cref="UiThread"/>.
 /// </summary>
 public static class OfficeRecents
@@ -13,9 +13,7 @@ public static class OfficeRecents
     private static readonly object Gate = new();
 
     /// <summary>File di persistenza (per utente, senza privilegi).</summary>
-    public static string StorePath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "StiloOffice", "recenti.json");
+    public static string StorePath => AppData.File("recenti.json");
 
     /// <summary>Elenco corrente (il più recente per primo).</summary>
     public static IReadOnlyList<string> Items

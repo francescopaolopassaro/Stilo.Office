@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -11,7 +11,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\stilo-icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <Version>0.1.0-beta</Version>
+    <Version>0.1.14-beta</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Product>Stilo Office</Product>
     <Authors>Passaro Francesco Paolo</Authors>
@@ -45,7 +45,7 @@
     <ProjectReference Include="..\Stilo.Office.Core\Stilo.Office.Core.csproj" />
     <PackageReference Include="Velopack" Version="1.2.161" />
     <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
-    <PackageReference Include="Stilo.Office.Images" Version="0.1.33" />
+    <PackageReference Include="Stilo.Office.Images" Version="0.1.43" />
   </ItemGroup>
 
   <!-- Il SDK "piano" non copia wwwroot in output: il nostro server HTTP lo serve da disco. -->

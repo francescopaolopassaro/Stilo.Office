@@ -31,7 +31,9 @@ public sealed partial class ImageEditorView
         InitBrushTip();
         _retouchBtn = new Button { Tag = "Retouch", Flyout = fly };
         _retouchBtn.Classes.Add("ie"); _retouchBtn.Classes.Add("tool");
-        _retouchBtn.Content = new Avalonia.Controls.Shapes.Path { Data = icon, Width = 20, Height = 20, Stretch = Stretch.Uniform, Classes = { "ico" } };
+        var stampInk = (Geometry)Geometry.Parse("M12 3.2a2.6 2.6 0 011.8 4.5c-.4.4-.6.9-.5 1.4l.3 1.4h2.6a2.2 2.2 0 012.2 2.2v1.2H5.6v-1.2a2.2 2.2 0 012.2-2.2h2.6l.3-1.4c.1-.5-.1-1-.5-1.4A2.6 2.6 0 0112 3.2z M4.6 17.4h14.8v3.4H4.6z");
+        var stampAcc = (Geometry)Geometry.Parse("M5.6 13.4v-1.2a2.2 2.2 0 012.2-2.2h8.4a2.2 2.2 0 012.2 2.2v1.2z");
+        _retouchBtn.Content = new Panel { Children = { new Avalonia.Controls.Shapes.Path { Data = stampAcc, Classes = { "ico", "acc", "g" } }, new Avalonia.Controls.Shapes.Path { Data = stampInk, Classes = { "ico", "g" } } } };
         ToolTip.SetTip(_retouchBtn, Loc.T("img.tool.retouch"));
         var eraser = ToolBox.Children.OfType<Button>().First(b => b.Tag as string == "Eraser");
         ToolBox.Children.Insert(ToolBox.Children.IndexOf(eraser) + 1, _retouchBtn);

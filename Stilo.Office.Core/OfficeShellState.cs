@@ -174,9 +174,10 @@ public sealed class OfficeShellState : INotifyPropertyChanged
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Crea una sessione nuova e la rende attiva.</summary>
-    public OfficeSession NewSession(OfficeModule module, string? path = null, string? title = null)
+    public OfficeSession NewSession(OfficeModule module, string? path = null, string? title = null, object? document = null)
     {
         var session = new OfficeSession(module, path, title);
+        if (document is not null) session.Document = document;   // contenuto iniziale (modelli)
         Sessions.Add(session);
         ActiveSession = session;
         Changed?.Invoke();

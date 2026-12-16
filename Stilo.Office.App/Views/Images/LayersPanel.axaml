@@ -125,6 +125,10 @@
                     <Path Classes="ico" Width="16" Height="16" Data="M12 3a9 9 0 100 18V3z M12 3a9 9 0 010 18" />
                     <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" Opening="OnAdjFlyoutOpening" /></Button.Flyout>
                 </Button>
+                <Button Classes="ie" ToolTip.Tip="{sys:T img.align.btn}">
+                    <Path Classes="ico" Width="16" Height="16" Data="M4 3v18 M8 6h12 M8 11h7 M8 16h10" />
+                    <Button.Flyout><MenuFlyout Placement="TopEdgeAlignedLeft" Opening="OnAlignFlyoutOpening" /></Button.Flyout>
+                </Button>
                 <Button Classes="ie" Click="OnMerge" ToolTip.Tip="{sys:T img.layer.merge}"><Path Classes="ico" Width="16" Height="16" Data="{StaticResource IconMerge}" /></Button>
                 <Button Classes="ie" ToolTip.Tip="{sys:T img.layer.style}">
                     <TextBlock Text="fx" FontStyle="Italic" FontWeight="SemiBold" FontSize="14" />

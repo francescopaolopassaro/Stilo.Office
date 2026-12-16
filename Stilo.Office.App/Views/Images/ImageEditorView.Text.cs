@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Threading;
+using Stilo.Office.Core;
 using Stilo.Office.Images.Engine;
 
 namespace Stilo.Office.App.Views.Images;
@@ -22,6 +23,7 @@ public sealed partial class ImageEditorView
         FontOpt.SelectedItem = fonts.FirstOrDefault(n => n == "Segoe UI") ?? fonts.FirstOrDefault();
 
         FontOpt.SelectionChanged += (_, _) => OnTextOptChanged();
+        InitPathTextOptions();
         FontSizeOpt.ValueChanged += (_, _) => OnTextOptChanged();
         var aligns = new[] { AlignL, AlignC, AlignR, AlignJ };
         foreach (var a in aligns)
@@ -64,6 +66,7 @@ public sealed partial class ImageEditorView
         foreach (var b in ToolButtons().Where(b => b != TextBtn)) b.Classes.Set("active", false);
         OpacityOpt.IsVisible = false;
         ShowOptionGroup("txt", true);
+        RefreshPathOpt(_txt.PathName);
         if (TextSpec.FromJson(_doc.Active.TextData) is { } s) LoadOptions(s);
     }
 
@@ -80,6 +83,7 @@ public sealed partial class ImageEditorView
             LineHeight = LineHeightOpt.Value, Spacing = SpacingOpt.Value, Indent = IndentOpt.Value,
             Width = WrapWidthOpt.Value < 20 ? 0 : WrapWidthOpt.Value,
             Outline = OutlineOpt.IsChecked == true, OutlineWidth = OutlineWidthOpt.Value,
+            PathName = _pathOpt?.SelectedIndex > 0 ? _pathOpt.SelectedItem as string : null, PathOffset = (double)(_pathOffsetOpt?.Value ?? 0),
         };
         if (_outlineToggled && spec.Outline) { var bg = _tools.BackgroundColor; spec = spec with { OR = bg.r, OG = bg.g, OB = bg.b }; }
         _outlineToggled = false;
@@ -95,6 +99,7 @@ public sealed partial class ImageEditorView
         AlignL.IsChecked = s.Align == 0; AlignC.IsChecked = s.Align == 1; AlignR.IsChecked = s.Align == 2; AlignJ.IsChecked = s.Align == 3;
         LineHeightOpt.Value = s.LineHeight; SpacingOpt.Value = s.Spacing; IndentOpt.Value = s.Indent; WrapWidthOpt.Value = s.Width;
         OutlineOpt.IsChecked = s.Outline; OutlineWidthOpt.Value = s.OutlineWidth;
+        RefreshPathOpt(s.PathName); if (_pathOffsetOpt is not null) _pathOffsetOpt.Value = (decimal)s.PathOffset;
         _loadingOpts = false;
     }
 
@@ -117,9 +122,10 @@ public sealed partial class ImageEditorView
 
     private void WriteText(Layer? layer, TextSpec spec)
     {
-        var r = TextRaster.Render(spec);
+        var onPath = spec.PathName is not null ? _doc.Paths.FirstOrDefault(p => p.Name == spec.PathName) : null;
+        var r = onPath is { IsEmpty: false } ? TextRaster.RenderOnPath(spec, onPath) : TextRaster.Render(spec);
         if (r is null) return;
-        spec = spec with { W = r.TextW, H = r.TextH };
+        spec = onPath is { IsEmpty: false } ? spec with { X = r.BX, Y = r.BY, W = r.TextW, H = r.TextH } : spec with { W = r.TextW, H = r.TextH };
         var clip = new ClipPixels(r.Width, r.Height, r.Rgba, r.X, r.Y);
         var first = spec.Text.Split('\n')[0].Trim();
         var name = first.Length > 24 ? first[..24] + "…" : first;
@@ -206,5 +212,30 @@ public sealed partial class ImageEditorView
         WriteText(layer, spec);
         if (layer is not null) _doc.SetEditHidden(layer, false);
         Focus();
+    }
+}
+
+public sealed partial class ImageEditorView
+{
+    private ComboBox? _pathOpt; private NumericUpDown? _pathOffsetOpt;
+
+    /// <summary>Campi «testo su tracciato»: scelta del tracciato e distanza iniziale lungo di esso.</summary>
+    private void InitPathTextOptions()
+    {
+        _pathOpt = new ComboBox { MinWidth = 140, MinHeight = 30, FontSize = 12.5 };
+        ToolTip.SetTip(_pathOpt, Loc.T("img.text.onpath"));
+        _pathOffsetOpt = new NumericUpDown { Minimum = 0, Maximum = 100000, Value = 0, FormatString = "0", Width = 110, MinHeight = 30 };
+        ToolTip.SetTip(_pathOffsetOpt, Loc.T("img.text.pathoffset"));
+        _pathOpt.SelectionChanged += (_, _) => OnTextOptChanged();
+        _pathOffsetOpt.ValueChanged += (_, _) => OnTextOptChanged();
+        if (FontSizeOpt.Parent is Panel p) { var i = p.Children.IndexOf(FontSizeOpt) + 1; p.Children.Insert(i, _pathOffsetOpt); p.Children.Insert(i, _pathOpt); }
+        RefreshPathOpt(null);
+    }
+
+    private void RefreshPathOpt(string? select)
+    {
+        if (_pathOpt is null) return; var was = _loadingOpts; _loadingOpts = true;
+        var names = new List<string> { Loc.T("img.text.nopath") }; names.AddRange(_doc.Paths.Select(p => p.Name));
+        _pathOpt.ItemsSource = names; _pathOpt.SelectedIndex = select is not null && names.IndexOf(select) is var k and > 0 ? k : 0; _loadingOpts = was;
     }
 }

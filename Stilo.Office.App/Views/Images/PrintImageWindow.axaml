@@ -14,6 +14,7 @@
             <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.printer}" /><ComboBox x:Name="PrinterBox" Width="150" /></StackPanel>
             <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.copies}" /><NumericUpDown x:Name="CopiesBox" Minimum="1" Maximum="99" Value="1" FormatString="0" Width="150" /></StackPanel>
             <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.paper}" /><ComboBox x:Name="PaperBox" Width="150" /></StackPanel>
+            <StackPanel x:Name="CustomPaperRow" Classes="row" IsVisible="False"><TextBlock Classes="lbl" Text="{sys:T img.print.custom.size}" /><NumericUpDown x:Name="CustomWBox" Minimum="20" Maximum="2000" Value="210" FormatString="0" Width="72" /><TextBlock Text="×" VerticalAlignment="Center" Margin="4,0" /><NumericUpDown x:Name="CustomHBox" Minimum="20" Maximum="2000" Value="297" FormatString="0" Width="72" /><TextBlock Text="mm" VerticalAlignment="Center" Margin="4,0,0,0" /></StackPanel>
             <StackPanel Classes="row"><TextBlock Classes="lbl" Text="{sys:T img.print.orient}" />
                 <ComboBox x:Name="OrientBox" Width="150" SelectedIndex="0">
                     <ComboBoxItem Content="{sys:T img.print.auto}" />

@@ -27,6 +27,8 @@ public sealed partial class ImageEditorView : UserControl
     /// <summary>Solo per l'anteprima del designer.</summary>
     public ImageEditorView() : this(new ImageDoc(64, 64, true)) { }
 
+    private readonly InfoPanel _info;
+
     public ImageEditorView(ImageDoc doc)
     {
         InitializeComponent();
@@ -38,6 +40,14 @@ public sealed partial class ImageEditorView : UserControl
         _layers = new LayersPanel(doc) { StyleRequested = i => StyleAsync(i), AdjustLayerRequested = id => _ = NewAdjustLayerAsync(id), AdjustEditRequested = l => _ = EditAdjustAsync(l, false) };
         ColorHost.Content = _color;
         LayersHost.Content = _layers;
+        _info = new InfoPanel(doc);
+        InfoHost.Content = _info;
+        Canvas.PointerImagePosition += (x, y) => _info.ShowCursor(x, y);
+        NavHost.Content = new NavigatorPanel(doc, Canvas);
+        InitFillPattern();
+        ImagePrefs.Current.Apply(); ApplyPrefsToView();
+        VisualCombos.Shapes(ShapeKindBox); VisualCombos.LineStyles(BorderStyleBox); VisualCombos.Fonts(FontOpt);
+        PathsHost.Content = _pathsPanel = new PathsPanel(doc, () => _tools.Color, () => _tools.Size, () => _penPath, p => { _penPath = p; _penSub = p?.Subpaths.LastOrDefault(s => !s.Closed); _penSel = null; RefreshPenCombo(); Canvas.InvalidateVisual(); });
 
         // Slider della barra opzioni → strumenti
         SizeOpt.Value = _tools.Size; HardnessOpt.Value = _tools.Hardness * 100; OpacityOpt.Value = _tools.Opacity * 100; ToleranceOpt.Value = _tools.FillTolerance;
@@ -113,9 +123,10 @@ public sealed partial class ImageEditorView : UserControl
                 AdjLayerMenu.Items.Add(mi);
             }
         }
+        var gmi = new MenuItem { Header = Loc.T("img.grad.new") }; gmi.Click += (_, _) => { if (TopLevel.GetTopLevel(this) is Window gw) _ = ExtraDialogs.GradientAsync(gw, _doc, null, _tools.Color, _tools.BackgroundColor); }; AdjLayerMenu.Items.Add(new Separator()); AdjLayerMenu.Items.Add(gmi);
         foreach (var (fk, fid) in new[] { ("solid", "img.fill.solid"), ("linear", "img.fill.linear"), ("radial", "img.fill.radial"), ("pattern", "img.fill.pattern") })
         {
-            var kind = fk; var mi = new MenuItem { Header = Loc.T(fid) }; mi.Click += (_, _) => _doc.AddFillLayer(kind, _tools.Color, _tools.BackgroundColor);
+            var kind = fk; var mi = new MenuItem { Header = Loc.T(fid) }; mi.Click += (_, _) => _doc.AddEditableFill(kind, _tools.Color, _tools.BackgroundColor);
             if (fk == "solid") AdjLayerMenu.Items.Add(new Separator());
             AdjLayerMenu.Items.Add(mi);
         }
@@ -144,6 +155,7 @@ public sealed partial class ImageEditorView : UserControl
             case string t when t.StartsWith("selgrow:"): _doc.GrowSelection(int.Parse(t[8..])); break;
             case string t when t.StartsWith("selsimilar:"): _doc.SelectSimilar(int.Parse(t[11..])); break;
             case string t when t.StartsWith("selrange:"): _doc.SelectColorRange(fg.r, fg.g, fg.b, int.Parse(t[9..]) * 2, SelectionMode.Replace); break;
+            case string t when t.StartsWith("rulerunit:"): Canvas.RulerUnit = int.Parse(t[10..]); Canvas.ShowRulers = true; Canvas.InvalidateVisual(); break;
             case "viewrulers": Canvas.ShowRulers = ((MenuItem)sender).IsChecked; Canvas.InvalidateVisual(); break;
             case "viewgrid": Canvas.ShowGrid = ((MenuItem)sender).IsChecked; Canvas.InvalidateVisual(); break;
             case "viewsnap": Canvas.SnapToGuides = ((MenuItem)sender).IsChecked; break;
@@ -165,6 +177,13 @@ public sealed partial class ImageEditorView : UserControl
             case "smartconv": if (!_doc.ConvertToSmart()) StatusText.Text = Loc.T("img.smart.fail"); break;
             case "removebg": if (_doc.Active.LockAll || _doc.Active.IsGroup) { StatusText.Text = Loc.T("img.removebg.fail"); break; } _doc.RemoveBackground(_tools.FillTolerance <= 1 ? 28 : _tools.FillTolerance); StatusText.Text = Loc.T("img.removebg.done"); break;
             case "smartras": if (!_doc.RasterizeSmart()) StatusText.Text = Loc.T("img.smart.fail"); break;
+            case "cas": if (TopLevel.GetTopLevel(this) is Window cw1) _ = ExtraDialogs.ContentScaleAsync(cw1, _doc); break;
+            case "straighten": if (TopLevel.GetTopLevel(this) is Window sw1) _ = ExtraDialogs.StraightenAsync(sw1, _doc); break;
+            case "matchcolor": if (TopLevel.GetTopLevel(this) is Window mw1) _ = ExtraDialogs.MatchColorAsync(mw1, _doc); break;
+            case "decon": if (TopLevel.GetTopLevel(this) is Window dw1) _ = ExtraDialogs.DecontaminateAsync(dw1, _doc); break;
+            case "prefs": if (TopLevel.GetTopLevel(this) is Window pw2) { _ = PrefsThenApplyAsync(pw2); } break;
+            case "webexport": if (TopLevel.GetTopLevel(this) is Window wx) _ = ExtraDialogs.WebExportAsync(wx, _doc); break;
+            case "batch": if (TopLevel.GetTopLevel(this) is Window wb) _ = ExtraDialogs.BatchAsync(wb); break;
             case "print": if (TopLevel.GetTopLevel(this) is Window pw) _ = new PrintImageWindow(_doc).ShowDialog<bool>(pw); break;
             case "group": _layers.GroupSelected(); break;
             case "ungroup": _doc.Ungroup(); break;
@@ -221,6 +240,10 @@ public sealed partial class ImageEditorView : UserControl
         if (tag == "RectSelect") ActivateSelect();
         else if (tag == "Shape") ActivateShape();
         else if (tag == "Pen") ActivatePen();
+        else if (tag == "Gradient") ActivateGradient();
+        else if (tag == "Persp") ActivatePersp();
+        else if (tag == "Warp") ActivateWarp();
+        else if (tag == "Puppet") ActivatePuppet();
         else if (tag == "Text") ActivateText();
         else SelectTool(Enum.Parse<ToolKind>(tag));
     }
@@ -232,6 +255,7 @@ public sealed partial class ImageEditorView : UserControl
     private void SelectTool(ToolKind kind)
     {
         PenOff();
+        GradOff(); PerspOff(); WarpOff(); PupOff();
         Canvas.Intercept = null; Canvas.DragDown = Canvas.DragMove = Canvas.DragUp = null; Canvas.Overlay = null;
         _textTool = false;
         CommitText();
@@ -250,6 +274,7 @@ public sealed partial class ImageEditorView : UserControl
         OpacityOpt.IsVisible = kind is not (ToolKind.MagicEraser or ToolKind.Picker or ToolKind.Pan or ToolKind.MagicWand or ToolKind.RectSelect or ToolKind.Crop or ToolKind.Move);
         if (_tipBtn is not null) _tipBtn.IsVisible = kind is ToolKind.Brush or ToolKind.Eraser or ToolKind.HistoryBrush;
         ToleranceOpt.IsVisible = kind is ToolKind.Fill or ToolKind.MagicWand or ToolKind.MagicEraser;
+        if (_fillBar is not null) { _fillBar.IsVisible = kind == ToolKind.Fill; if (kind == ToolKind.Fill) RefreshFillPatternList(); }
         ContiguousOpt.IsVisible = kind is ToolKind.MagicWand or ToolKind.MagicEraser; AllLayersOpt.IsVisible = kind == ToolKind.MagicWand;
         if (_removeBgBtn is not null) _removeBgBtn.IsVisible = kind == ToolKind.MagicEraser;
         if (_presetBtn is not null) _presetBtn.IsVisible = kind == ToolKind.Brush;
@@ -320,7 +345,9 @@ public sealed partial class ImageEditorView : UserControl
         if (TopLevel.GetTopLevel(this) is not Window top) return;
         try
         {
-            var size = await new ResizeImageWindow(_doc.Width, _doc.Height).ShowDialog<(int w, int h, ResampleMode mode)?>(top);
+            var dlg = new ResizeImageWindow(_doc.Width, _doc.Height, _doc.Dpi);
+            var size = await dlg.ShowDialog<(int w, int h, ResampleMode mode)?>(top);
+            if (size is not null) _doc.Dpi = Math.Round(dlg.Dpi, 2);
             if (size is { } s && (s.w != _doc.Width || s.h != _doc.Height)) Adjustments.Resize(_doc, Math.Clamp(s.w, 1, 30000), Math.Clamp(s.h, 1, 30000), s.mode);
         }
         catch (Exception ex) { Report(Loc.T("img.err.resize"), ex); }
@@ -357,6 +384,9 @@ public sealed partial class ImageEditorView : UserControl
         if (e.Source is TextBox) return;
         if (XfKey(e.Key)) { e.Handled = true; return; }
         if (PenKey(e.Key)) { e.Handled = true; return; }
+        if (PerspKey(e.Key)) { e.Handled = true; return; }
+        if (WarpKey(e.Key)) { e.Handled = true; return; }
+        if (PupKey(e.Key)) { e.Handled = true; return; }
         if (SelectKey(e.Key)) { e.Handled = true; return; }
         var ctrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
         var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
@@ -389,29 +419,9 @@ public sealed partial class ImageEditorView : UserControl
         else if (ctrl && shift && e.Key == Key.N) _doc.AddLayer();
         else if (!ctrl && e.KeyModifiers == KeyModifiers.None)
         {
+            if (ImagePrefs.Current.KeyMap().TryGetValue(e.Key, out var toolId)) { RunToolShortcut(toolId); e.Handled = true; return; }
             switch (e.Key)
             {
-                case Key.B: SelectTool(ToolKind.Brush); break;
-                case Key.P: SelectTool(ToolKind.Pencil); break;
-                case Key.E: SelectTool(ToolKind.Eraser); break;
-                case Key.S: SelectTool(ToolKind.Clone); break;
-                case Key.N: ActivatePen(); break;
-                case Key.J: SelectTool(ToolKind.Heal); break;
-                case Key.F: SelectTool(ToolKind.Smudge); break;
-                case Key.G: SelectTool(ToolKind.Fill); break;
-                case Key.I: SelectTool(ToolKind.Picker); break;
-                case Key.L: SelectTool(ToolKind.Line); break;
-                case Key.R: ActivateShape(ShapeKind.Rectangle); break;
-                case Key.O: ActivateShape(ShapeKind.Ellipse); break;
-                case Key.U: ActivateShape(); break;
-                case Key.H: SelectTool(ToolKind.Pan); break;
-                case Key.T: ActivateText(); break;
-                case Key.V: SelectTool(ToolKind.Move); break;
-                case Key.C: SelectTool(ToolKind.Crop); break;
-                case Key.W: SelectTool(ToolKind.MagicWand); break;
-                case Key.M: ActivateSelect(); break;
-                case Key.Q: ActivateSelect(SelKind.Lasso); break;
-                case Key.K: ActivateSelect(SelKind.Polygon); break;
                 case Key.X: _color.Swap(); break;
                 case Key.D: _color.Reset(); break;
                 case Key.OemOpenBrackets: SizeOpt.Value = Math.Max(1, _tools.Size - (_tools.Size > 20 ? 5 : 1)); break;

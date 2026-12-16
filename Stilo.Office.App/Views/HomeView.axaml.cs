@@ -13,6 +13,7 @@ public partial class HomeView : UserControl
         FooterText.Text = "Stilo Office " + AppInfo.Version;
         OfficeRecents.Changed += OnRecentsChanged;
         Loc.Instance.Changed += OnRecentsChanged;
+        InitTemplates();
         RefreshRecents();
     }
 
@@ -36,7 +37,7 @@ public partial class HomeView : UserControl
                 ".pptx" or ".potx" => ("#E7A66A", "#B4602A", "PPT"),
                 ".pdf" => ("#D98282", "#A33A3A", "PDF"),
                 ".vsdx" or ".vsd" or ".vdx" or ".vssx" or ".vstx" or ".mmd" or ".mermaid" or ".sdi" => ("#B79BF0", "#6D3FD6", "DGM"),
-                ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".tga" or ".psd" or ".sip" => ("#E3C06B", "#9C7434", "IMG"),
+                ".png" or ".jpg" or ".jpeg" or ".gif" or ".bmp" or ".tga" or ".tif" or ".tiff" or ".psd" or ".sip" => ("#E3C06B", "#9C7434", "IMG"),
                 _ => ("#D9B25F", "#9C7434", ext.TrimStart('.').ToUpperInvariant() is { Length: > 0 and <= 4 } e ? e : "DOC"),
             };
 

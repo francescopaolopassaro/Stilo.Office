@@ -48,6 +48,30 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Copia gli asset statici dei componenti Razor (manifest runtime dei static web assets) in wwwroot\_content.
+function Copy-RclStaticAssets([string]$Manifest, [string]$WwwRoot) {
+    if (-not (Test-Path $Manifest)) { throw "Manifest static web assets non trovato: $Manifest" }
+    $m = Get-Content $Manifest -Raw | ConvertFrom-Json
+    $roots = @($m.ContentRoots)
+    $script:rclCount = 0
+    function Walk($node, [string]$path) {
+        if ($node.Asset) {
+            $src = Join-Path $roots[$node.Asset.ContentRootIndex] $node.Asset.SubPath
+            $dst = Join-Path $WwwRoot $path
+            New-Item -ItemType Directory -Force (Split-Path $dst -Parent) | Out-Null
+            Copy-Item $src $dst -Force
+            $script:rclCount++
+        }
+        if ($node.Children) {
+            foreach ($p in $node.Children.PSObject.Properties) { Walk $p.Value (Join-Path $path $p.Name) }
+        }
+    }
+    $content = $m.Root.Children.PSObject.Properties['_content']
+    if (-not $content) { throw 'Il manifest non contiene _content.' }
+    Walk $content.Value '_content'
+    Write-Host "  Asset statici copiati in wwwroot\_content: $script:rclCount" -ForegroundColor DarkGreen
+}
+
 $root = Split-Path $PSScriptRoot -Parent
 $proj = Join-Path $root 'Stilo.Office.App\Stilo.Office.App.csproj'
 if (-not $OutputDir) { $OutputDir = Join-Path $root 'releases' }
@@ -91,6 +115,10 @@ try {
         if ($ExtraSource) { $pubArgs += @('-p:RestoreAdditionalProjectSources=' + $ExtraSource) }
         dotnet @pubArgs
         if ($LASTEXITCODE -ne 0) { throw "dotnet publish non riuscito per $rid." }
+
+        # Gli asset statici dei componenti (_content/Stilo.*/css, js, font) in publish non vengono copiati dall SDK
+        # (l app non e un progetto Razor): li copiamo in wwwroot/_content, dove li serve il server interno.
+        Copy-RclStaticAssets -Manifest (Join-Path $root "Stilo.Office.App\bin\$Configuration\net11.0\$rid\StiloOffice.staticwebassets.runtime.json") -WwwRoot (Join-Path $pub "wwwroot")
 
         $main = if ($os -eq 'win') { 'StiloOffice.exe' } else { 'StiloOffice' }
         $icon = switch ($os) {

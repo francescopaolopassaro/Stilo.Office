@@ -46,9 +46,11 @@ public sealed partial class PrintImageWindow : Window
     {
         InitializeComponent();
         _doc = doc;
+        if (doc.Dpi >= 30) DpiBox.Value = (decimal)Math.Clamp(Math.Round(doc.Dpi), 30, 1200);   // risoluzione del documento
         PaperBox.Items.Add(Loc.T("img.print.paper.image"));
         PaperBox.Items.Add(Loc.T("img.print.paper.printer"));
         foreach (var (n, _, _) in PrintOptions.Papers) PaperBox.Items.Add(n);
+        PaperBox.Items.Add(Loc.T("img.print.paper.custom"));
         PaperBox.SelectedIndex = 1;
         foreach (var p in ImagePrinter.Printers()) PrinterBox.Items.Add(p);
         PrinterBox.SelectedItem = ImagePrinter.DefaultPrinter() ?? (PrinterBox.Items.Count > 0 ? PrinterBox.Items[0] : null);
@@ -58,7 +60,7 @@ public sealed partial class PrintImageWindow : Window
         var bmp = new WriteableBitmap(new PixelSize(doc.Width, doc.Height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
         using (var fb = bmp.Lock()) System.Runtime.InteropServices.Marshal.Copy(buf, 0, fb.Address, buf.Length);
         _preview.Bitmap = bmp;
-        PaperBox.SelectionChanged += (_, _) => Refresh(); OrientBox.SelectionChanged += (_, _) => Refresh(); FitBox.SelectionChanged += (_, _) => Refresh();
+        PaperBox.SelectionChanged += (_, _) => { CustomPaperRow.IsVisible = IsCustomPaper; Refresh(); }; CustomWBox.ValueChanged += (_, _) => Refresh(); CustomHBox.ValueChanged += (_, _) => Refresh(); OrientBox.SelectionChanged += (_, _) => Refresh(); FitBox.SelectionChanged += (_, _) => Refresh();
         MarginBox.ValueChanged += (_, _) => Refresh(); DpiBox.ValueChanged += (_, _) => Refresh(); CenterBox.IsCheckedChanged += (_, _) => Refresh();
         Refresh();
     }
@@ -78,10 +80,12 @@ public sealed partial class PrintImageWindow : Window
         catch { Process.Start(new ProcessStartInfo(path) { UseShellExecute = true }); }
     }
 
+    private bool IsCustomPaper => PaperBox.SelectedIndex == 2 + PrintOptions.Papers.Length;
+
     private PrintOptions Options()
     {
         var fromImage = PaperBox.SelectedIndex == 0; var usePrinter = PaperBox.SelectedIndex == 1;
-        var (_, w, h) = usePrinter ? ("", ImagePrinter.PaperOf(PrinterBox.SelectedItem as string)?.w ?? 210, ImagePrinter.PaperOf(PrinterBox.SelectedItem as string)?.h ?? 297) : PrintOptions.Papers[Math.Max(0, PaperBox.SelectedIndex - 2)];
+        var (_, w, h) = IsCustomPaper ? ("", (double)(CustomWBox.Value ?? 210), (double)(CustomHBox.Value ?? 297)) : usePrinter ? ("", ImagePrinter.PaperOf(PrinterBox.SelectedItem as string)?.w ?? 210, ImagePrinter.PaperOf(PrinterBox.SelectedItem as string)?.h ?? 297) : PrintOptions.Papers[Math.Clamp(PaperBox.SelectedIndex - 2, 0, PrintOptions.Papers.Length - 1)];
         return new PrintOptions
         {
             PaperFromImage = fromImage, UsePrinterPaper = usePrinter, PaperWidthMm = w, PaperHeightMm = h, Landscape = OrientBox.SelectedIndex switch { 1 => false, 2 => true, _ => null },

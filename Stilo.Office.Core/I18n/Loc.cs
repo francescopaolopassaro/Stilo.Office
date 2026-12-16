@@ -42,8 +42,7 @@ public sealed class Loc : INotifyPropertyChanged
     /// <summary>Cartella dei file di lingua (accanto all'eseguibile).</summary>
     public static string LocalesDir => Path.Combine(AppContext.BaseDirectory, "locales");
 
-    private static string SettingsPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StiloOffice", "lingua.txt");
+    private static string SettingsPath => AppData.File("lingua.txt");
 
     /// <summary>Codice della lingua attiva (it, en, fr, de, es, pt).</summary>
     public string Code => _code;

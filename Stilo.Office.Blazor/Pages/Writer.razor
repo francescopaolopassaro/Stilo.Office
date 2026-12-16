@@ -17,6 +17,8 @@
         {
             <Throbber />
         }
+        @if (!_opening)
+        {
         <StiloEditor @ref="_editor"
                      Value="@_doc.Html"
                      ValueChanged="OnChanged"
@@ -26,6 +28,7 @@
                      PdfConverter="_pdfToHtml"
                      OnSave="OnSave"
                      @key="_doc.Html" />
+        }
     </div>
 </div>
 

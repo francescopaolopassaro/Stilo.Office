@@ -123,7 +123,7 @@ public static class FileAssociations
         ".png" => "image/png",
         ".jpg" or ".jpeg" => "image/jpeg",
         ".gif" => "image/gif",
-        ".bmp" => "image/bmp",
+        ".bmp" => "image/bmp", ".tif" or ".tiff" => "image/tiff",
         ".tga" => "image/x-tga",
         ".psd" => "image/vnd.adobe.photoshop",
         ".sip" => "application/x-stilo-image",
