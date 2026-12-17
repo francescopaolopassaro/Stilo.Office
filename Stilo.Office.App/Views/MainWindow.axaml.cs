@@ -44,6 +44,11 @@ public partial class MainWindow : Window
         NativeBridge.OpenFile = PickOpenFileAsync;
         NativeBridge.SaveFile = PickSaveFileAsync;
 
+        Calendar.CalActions.OpenInApp = p => { OpenPath(p); return FileFormats.IsSupported(p); };
+        Calendar.ReminderPopup.OpenCalendar = () => Dispatcher.UIThread.Post(() => { BringToFront([]); _state.ActivateOrCreate(OfficeModule.Calendar); });
+        Stilo.Office.Core.Calendar.ReminderService.Instance.Due += Calendar.ReminderPopup.Show;
+        Stilo.Office.Core.Calendar.ReminderService.Instance.Start();
+
         _state.Changed += OnShellChanged;
         _state.FullscreenRequested += OnFullscreenRequested;
         OfficeRecents.Changed += OnRecentsChanged;
@@ -319,6 +324,8 @@ public partial class MainWindow : Window
     {
         try
         {
+            if (session.Module == OfficeModule.Calendar) return true;   // il calendario salva da solo a ogni modifica
+
             string? path = session.Path;
             var ext = FileFormats.ExtensionOf(path ?? "");
 
@@ -505,12 +512,20 @@ public partial class MainWindow : Window
     // ── Moduli nativi (Immagini) ─────────────────────────────────────────────────────────
 
     private readonly Dictionary<Guid, ImageEditorView> _imageEditors = new();
+    private Calendar.CalendarView? _calendar;
 
     /// <summary>Mostra l'editor della sessione Immagini attiva (creato al primo uso) e libera quelli delle sessioni chiuse.</summary>
     private void RefreshNativeHost(OfficeSession? active)
     {
         foreach (var id in _imageEditors.Keys.Where(k => _state.Sessions.All(s => s.Id != k)).ToList())
             _imageEditors.Remove(id);
+
+        if (active?.Module == OfficeModule.Calendar)
+        {
+            _calendar ??= new Calendar.CalendarView();
+            NativeHost.Child = _calendar;
+            return;
+        }
 
         if (active?.Module != OfficeModule.Images)
         {
@@ -557,6 +572,7 @@ public partial class MainWindow : Window
         RailPdf.Classes.Set("active", active?.Module == OfficeModule.Pdf);
         RailDiagrams.Classes.Set("active", active?.Module == OfficeModule.Diagrams);
         RailImages.Classes.Set("active", active?.Module == OfficeModule.Images);
+        RailCalendar.Classes.Set("active", active?.Module == OfficeModule.Calendar);
         RefreshNativeHost(active);
 
         Title = active is null ? "Stilo Office" : active.Title + " — Stilo Office";
@@ -642,6 +658,9 @@ public partial class MainWindow : Window
         Loc.Instance.Changed -= OnLanguageChanged;
         NativeBridge.OpenFile = null;
         NativeBridge.SaveFile = null;
+        Stilo.Office.Core.Calendar.ReminderService.Instance.Due -= Calendar.ReminderPopup.Show;
+        Stilo.Office.Core.Calendar.ReminderService.Instance.Dispose();
+        Calendar.CalActions.OpenInApp = null;
         _host?.Stop();
     }
 }

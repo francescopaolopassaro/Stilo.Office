@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- Calendar: new native module (Avalonia, no Blazor) – tasks on the left, calendar on the right with Day, Week and Month views, a live current-time line, drag to create, move and resize events, multi-day and all-day bars, repeating events, colors, a mini month and keyboard shortcuts (T, D, W, M, arrows, Ctrl+N).
+- Calendar: drag a task from the list onto the calendar to schedule it – drop on the time grid for a date and time (snapped), on the all-day strip or a month cell for a whole day; works for tasks without a date and to reschedule dated ones.
+- Calendar: reminders with several lead times per item, snooze, catch-up of reminders missed while the app was closed, a topmost reminder window with buttons to open the linked URL and the attached document (opened in Stilo Office when supported), sound and system notifications (macOS, Linux).
+- Calendar: events and tasks can carry a link and a document; data is stored per user and per OS (Windows `%LOCALAPPDATA%`, macOS `~/Library/Application Support`, Linux `$XDG_DATA_HOME`) as one JSON file per month, plus recurring, undated-tasks and settings files; import and export as JSON or iCalendar (.ics); full settings page; all texts in six languages.
 - Home: every template now opens its real, fully written document in the editor (all content in English): Business letter, Curriculum Vitae (two-column, navy and gold), Business report, Business presentation (5 slides), Invoice, Monthly budget (with chart), Sales report (formulas and 2 charts), Loan calculator, Letter in PDF and an Organization chart; blank documents for every app.
 - Home: "New document" no longer opens a dialog – the home shows the list of apps in place of the templates, with a "← Templates" button; a "Home" back button now sits in the top bar whenever a document is open. The page hides the hero "New document" and "Open file" buttons and has a pill-shaped back button.
 - Command line: `--template=<id>` opens a template and `--new` shows the app list.

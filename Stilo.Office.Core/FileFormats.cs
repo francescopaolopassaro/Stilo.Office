@@ -10,6 +10,7 @@ public enum OfficeModule
     Pdf,
     Diagrams,
     Images,
+    Calendar,
 }
 
 /// <summary>
@@ -64,6 +65,7 @@ public static class FileFormats
         OfficeModule.Pdf => "Pdf",
         OfficeModule.Diagrams => "Diagrammi",
         OfficeModule.Images => "Immagini",
+        OfficeModule.Calendar => "Calendario",
         _ => "Home",
     };
 }

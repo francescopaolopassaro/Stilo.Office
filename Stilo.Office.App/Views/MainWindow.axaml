@@ -436,6 +436,21 @@
                         <TextBlock Text="{sys:T mod.images}" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
                     </StackPanel>
                 </Button>
+
+                <Button x:Name="RailCalendar"
+                        Classes="rail"
+                        Tag="Calendar"
+                        ToolTip.Tip="{sys:T mod.calendar}"
+                        Click="OnRailModuleClick">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Width="20"
+                          Height="20"
+                          Stretch="Uniform"
+                          Fill="Transparent"
+                          Data="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M16 2v4 M8 2v4 M3 10h18 M8 14h.01 M12 14h.01 M16 14h.01 M8 18h.01 M12 18h.01" />
+                        <TextBlock Text="{sys:T mod.calendar}" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Border>
 
