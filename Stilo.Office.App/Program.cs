@@ -22,6 +22,9 @@ internal static class Program
         // Velopack: gestisce gli hook di installazione/aggiornamento/disinstallazione e, in quel caso, esce subito.
         Velopack.VelopackApp.Build().Run();
 
+        // Log su file (l'app Release non ha console): vedi AppLog.
+        AppLog.Start();
+
         LaunchArguments = args;
 
         // Lingua (file Pkl): prima di qualunque UI, così shell, pagine Blazor e componenti partono già tradotti.

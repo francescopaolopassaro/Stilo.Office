@@ -121,6 +121,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Home card, rail button and "New document" entry for Diagrams, in all six languages.
 
 ### Changed
+- App: the installed application no longer opens a console window; the Blazor and server logs and unhandled errors are written to `logs\stilo-office.log` in the data folder (rotated at 2 MB).
 - Home: the hero text now speaks of all eight components (Writer, Calc, Slides, Diagrams, Images, Pdf, Project, Calendar) instead of five, in all six languages.
 - Project: the duration of a task now follows the calendar of the people assigned (own weekdays, country and region holidays): it stretches over the days when at least one of them works.
 - Project: US holidays falling on a weekend are observed on the Friday or Monday, and UK ones move to the next free weekday.
