@@ -31,6 +31,10 @@ public static class TemplateFactory
                 case "budget": st.NewSession(OfficeModule.Calc, null, "Monthly budget", new CalcDoc { Engine = Budget(), Loaded = true }); return true;
                 case "sales": st.NewSession(OfficeModule.Calc, null, "Sales report", new CalcDoc { Engine = Sales(), Loaded = true }); return true;
                 case "loan": st.NewSession(OfficeModule.Calc, null, "Loan calculator", new CalcDoc { Engine = Loan(), Loaded = true }); return true;
+                case "pivotsales": st.NewSession(OfficeModule.Calc, null, "Sales analysis", new CalcDoc { Engine = PivotSales(), Loaded = true }); return true;
+                case "kpi": st.NewSession(OfficeModule.Calc, null, "KPI dashboard", new CalcDoc { Engine = KpiSheet(), Loaded = true }); return true;
+                case "inventory": st.NewSession(OfficeModule.Calc, null, "Inventory", new CalcDoc { Engine = Inventory(), Loaded = true }); return true;
+                case "tasks": st.NewSession(OfficeModule.Calc, null, "Task tracker", new CalcDoc { Engine = Tasks(), Loaded = true }); return true;
                 case "sheetblank": st.NewSession(OfficeModule.Calc); return true;
                 case "pdf":
                 {
@@ -263,6 +267,128 @@ public static class TemplateFactory
         s.W.FrozenRows = 5;
         s.W.Charts.Add(new SheetChart { Title = "Units sold by product line", Kind = ChartKind.StackedColumn, Ranges = ["B5:E17"], Column = 8, Row = 4, Width = 560, Height = 300 });
         s.W.Charts.Add(new SheetChart { Title = "Total units per month", Kind = ChartKind.Line, Ranges = ["B5:B17", "F5:F17"], Column = 8, Row = 20, Width = 560, Height = 260, Legend = false });
+        e.Recalculate(); return e;
+    }
+
+    private static void Look(Sh s, string range, string style, bool total = false, bool firstCol = false) =>
+        TableStyles.Apply(s.W, CellRange.FromA1(range), TableStyles.Find(style)!, new TableStyleOptions { TotalRow = total, FirstColumnBold = firstCol });
+
+    private static string WithoutTotal(CellRange r) => new CellRange(r.TopLeft, new CellAddress(r.BottomRight.Row - 1, r.BottomRight.Column)).ToA1();
+
+    private static CalcEngine PivotSales()
+    {
+        var e = NewEngine("Sales data", out var s);
+        foreach (var (col, w) in new[] { (0, 24), (1, 100), (2, 100), (3, 80), (4, 80), (5, 100), (6, 30), (7, 110), (8, 100), (9, 100), (10, 100), (11, 110) }) s.Width(col, w);
+        Title(s, "Sales analysis", "Source data on the left; both PivotTables update with Data > Refresh PivotTables.");
+        foreach (var (a, t) in new[] { ("B5", "Region"), ("C5", "Product"), ("D5", "Quarter"), ("E5", "Units"), ("F5", "Revenue") }) s.V(a, t);
+        var regions = new[] { "North", "South", "East", "West" };
+        var products = new[] { "Hardware", "Software", "Services" };
+        var price = new[] { 480.0, 220.0, 150.0 };
+        var row = 6;
+        for (var q = 1; q <= 2; q++)
+            for (var r = 0; r < regions.Length; r++)
+                for (var p = 0; p < products.Length; p++)
+                {
+                    var units = 20 + ((r * 7 + p * 11 + q * 5) * 13) % 55;
+                    s.V($"B{row}", regions[r]); s.V($"C{row}", products[p]); s.V($"D{row}", "Q" + q); s.V($"E{row}", units); s.F($"F{row}", $"E{row}*{price[p]}");
+                    row++;
+                }
+        Look(s, $"B5:F{row - 1}", "blue");
+        s.S($"F6:F{row - 1}", c => { c.Format = NumberFormatKind.Currency; c.Currency = "$"; c.Decimals = 0; });
+        e.Recalculate();
+        s.V("H4", "Revenue by region and product"); s.S("H4", c => { c.Bold = true; c.FontColor = "#1F2A44"; });
+        var p1 = PivotTables.Create(e, "Sales data", new PivotDefinition { Source = CellRange.FromA1($"B5:F{row - 1}"), RowField = 0, ColumnField = 1, ValueField = 4, Target = CellAddress.FromA1("H5"), StyleId = "orange" });
+        s.V("H13", "Revenue by region"); s.S("H13", c => { c.Bold = true; c.FontColor = "#1F2A44"; });
+        var p2 = PivotTables.Create(e, "Sales data", new PivotDefinition { Source = CellRange.FromA1($"B5:F{row - 1}"), RowField = 0, ValueField = 4, Target = CellAddress.FromA1("H14"), StyleId = "green" });
+        s.S($"I14:L{p1.BottomRight.Row + 1}", c => { c.Format = NumberFormatKind.Currency; c.Currency = "$"; c.Decimals = 0; });
+        s.W.Charts.Add(new SheetChart { Title = "Revenue by region", Kind = ChartKind.Column, Ranges = [WithoutTotal(p2)], Column = 10, Row = 12, Width = 460, Height = 280, Legend = false });
+        s.W.FrozenRows = 5;
+        e.Recalculate(); return e;
+    }
+
+    private static CalcEngine KpiSheet()
+    {
+        var e = NewEngine("KPI", out var s);
+        foreach (var (col, w) in new[] { (0, 24), (1, 90), (2, 110), (3, 110), (4, 90), (5, 100) }) s.Width(col, w);
+        Title(s, "KPI dashboard 2025", "Monthly revenue against target, with margin on a second axis and a revenue trendline.");
+        foreach (var (a, t) in new[] { ("B5", "Month"), ("C5", "Revenue"), ("D5", "Target"), ("E5", "Margin"), ("F5", "vs target") }) s.V(a, t);
+        var months = new[] { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" };
+        var rev = new[] { 182000, 191500, 205200, 198400, 221800, 236500, 229700, 248300, 262900, 271400, 289600, 318200 };
+        var mar = new[] { 0.184, 0.191, 0.203, 0.197, 0.212, 0.219, 0.214, 0.226, 0.231, 0.236, 0.241, 0.252 };
+        for (var i = 0; i < 12; i++)
+        {
+            var r = 6 + i;
+            s.V($"B{r}", months[i]); s.V($"C{r}", rev[i]); s.V($"D{r}", 180000 + i * 9000); s.V($"E{r}", mar[i]); s.F($"F{r}", $"C{r}/D{r}-1");
+        }
+        s.V("B18", "Total"); s.F("C18", "SUM(C6:C17)"); s.F("D18", "SUM(D6:D17)"); s.F("E18", "AVERAGE(E6:E17)"); s.F("F18", "C18/D18-1");
+        Look(s, "B5:F18", "teal", total: true);
+        s.S("C6:D18", c => { c.Format = NumberFormatKind.Currency; c.Currency = "$"; c.Decimals = 0; });
+        s.S("E6:F18", c => { c.Format = NumberFormatKind.Percent; c.Decimals = 1; });
+        s.W.Charts.Add(new SheetChart { Title = "Revenue and margin", Kind = ChartKind.Column, Ranges = ["B5:C17", "E5:E17"], SecondarySeries = [1], Column = 7, Row = 4, Width = 520, Height = 290 });
+        s.W.Charts.Add(new SheetChart { Title = "Revenue trend", Kind = ChartKind.Line, Ranges = ["B5:C17"], Trendline = TrendlineKind.Linear, Column = 7, Row = 20, Width = 520, Height = 260, Legend = false });
+        s.W.FrozenRows = 5;
+        e.Recalculate(); return e;
+    }
+
+    private static CalcEngine Inventory()
+    {
+        var e = NewEngine("Inventory", out var s);
+        foreach (var (col, w) in new[] { (0, 24), (1, 180), (2, 110), (3, 70), (4, 90), (5, 90), (6, 100), (7, 90), (8, 30), (9, 110), (10, 100) }) s.Width(col, w);
+        Title(s, "Inventory", "Stock value is calculated; items at or below the reorder level are flagged.");
+        foreach (var (a, t) in new[] { ("B5", "Item"), ("C5", "Category"), ("D5", "Stock"), ("E5", "Reorder at"), ("F5", "Unit cost"), ("G5", "Value"), ("H5", "Status") }) s.V(a, t);
+        var items = new (string, string, int, int, double)[]
+        {
+            ("Laptop 14\"", "Computers", 18, 8, 820), ("Desktop tower", "Computers", 6, 6, 640), ("27\" monitor", "Displays", 24, 10, 210), ("Docking station", "Accessories", 12, 10, 135),
+            ("Wireless mouse", "Accessories", 64, 25, 22), ("Mechanical keyboard", "Accessories", 9, 15, 78), ("Webcam HD", "Accessories", 31, 12, 45), ("Laser printer", "Printers", 5, 4, 310),
+            ("Toner cartridge", "Printers", 14, 15, 68), ("Network switch", "Network", 7, 5, 190), ("Wi-Fi access point", "Network", 11, 6, 150), ("Patch cable 2 m", "Network", 120, 60, 4),
+        };
+        for (var i = 0; i < items.Length; i++)
+        {
+            var r = 6 + i;
+            s.V($"B{r}", items[i].Item1); s.V($"C{r}", items[i].Item2); s.V($"D{r}", items[i].Item3); s.V($"E{r}", items[i].Item4); s.V($"F{r}", items[i].Item5);
+            s.F($"G{r}", $"D{r}*F{r}"); s.F($"H{r}", $"IF(D{r}<=E{r},\"Reorder\",\"OK\")");
+        }
+        var last = 5 + items.Length;
+        s.V($"B{last + 1}", "Total"); s.F($"G{last + 1}", $"SUM(G6:G{last})");
+        Look(s, $"B5:H{last + 1}", "orange", total: true);
+        s.S($"F6:G{last + 1}", c => { c.Format = NumberFormatKind.Currency; c.Currency = "$"; c.Decimals = 0; });
+        s.S($"H6:H{last}", c => c.Align = HorizontalAlign.Center);
+        e.Recalculate();
+        s.V("J4", "Stock value by category"); s.S("J4", c => { c.Bold = true; c.FontColor = "#1F2A44"; });
+        var pv = PivotTables.Create(e, "Inventory", new PivotDefinition { Source = CellRange.FromA1($"B5:H{last}"), RowField = 1, ValueField = 5, Target = CellAddress.FromA1("J5"), StyleId = "teal" });
+        s.S($"K6:K{pv.BottomRight.Row + 1}", c => { c.Format = NumberFormatKind.Currency; c.Currency = "$"; c.Decimals = 0; });
+        s.W.Charts.Add(new SheetChart { Title = "Stock value by category", Kind = ChartKind.Donut, Ranges = [WithoutTotal(pv)], Column = 9, Row = 12, Width = 420, Height = 280 });
+        s.W.FrozenRows = 5;
+        e.Recalculate(); return e;
+    }
+
+    private static CalcEngine Tasks()
+    {
+        var e = NewEngine("Tasks", out var s);
+        foreach (var (col, w) in new[] { (0, 24), (1, 240), (2, 100), (3, 100), (4, 90), (5, 70), (6, 30), (7, 110), (8, 90) }) s.Width(col, w);
+        Title(s, "Task tracker", "Update the status; the PivotTables count tasks and sum hours per person.");
+        foreach (var (a, t) in new[] { ("B5", "Task"), ("C5", "Owner"), ("D5", "Status"), ("E5", "Due"), ("F5", "Hours") }) s.V(a, t);
+        var tasks = new (string, string, string, string, int)[]
+        {
+            ("Define scope and goals", "Anna", "Done", "Mar 03", 6), ("Collect requirements", "Marco", "Done", "Mar 07", 14), ("Design the data model", "Anna", "Done", "Mar 12", 18),
+            ("Build the prototype", "Luca", "In progress", "Mar 21", 40), ("Prepare test data", "Marco", "In progress", "Mar 24", 12), ("Write user documentation", "Sofia", "In progress", "Mar 28", 20),
+            ("Review with stakeholders", "Anna", "Not started", "Apr 02", 8), ("Fix review findings", "Luca", "Not started", "Apr 09", 24), ("Train the team", "Sofia", "Not started", "Apr 14", 16),
+            ("Go-live checklist", "Marco", "Blocked", "Apr 18", 10), ("Launch", "Anna", "Not started", "Apr 22", 4),
+        };
+        for (var i = 0; i < tasks.Length; i++)
+        {
+            var r = 6 + i;
+            s.V($"B{r}", tasks[i].Item1); s.V($"C{r}", tasks[i].Item2); s.V($"D{r}", tasks[i].Item3); s.V($"E{r}", tasks[i].Item4); s.V($"F{r}", tasks[i].Item5);
+        }
+        var last = 5 + tasks.Length;
+        Look(s, $"B5:F{last}", "dark");
+        s.S($"E6:F{last}", c => c.Align = HorizontalAlign.Right);
+        s.V("H4", "Tasks by status"); s.S("H4", c => { c.Bold = true; c.FontColor = "#1F2A44"; });
+        var byStatus = PivotTables.Create(e, "Tasks", new PivotDefinition { Source = CellRange.FromA1($"B5:F{last}"), RowField = 2, ValueField = 4, Aggregate = PivotAggregate.Count, Target = CellAddress.FromA1("H5"), StyleId = "minimal" });
+        s.V("H13", "Hours by owner"); s.S("H13", c => { c.Bold = true; c.FontColor = "#1F2A44"; });
+        PivotTables.Create(e, "Tasks", new PivotDefinition { Source = CellRange.FromA1($"B5:F{last}"), RowField = 1, ValueField = 4, Target = CellAddress.FromA1("H14"), StyleId = "blue" });
+        s.W.Charts.Add(new SheetChart { Title = "Tasks by status", Kind = ChartKind.Pie, Ranges = [WithoutTotal(byStatus)], Column = 10, Row = 4, Width = 400, Height = 260 });
+        s.W.FrozenRows = 5;
         e.Recalculate(); return e;
     }
 

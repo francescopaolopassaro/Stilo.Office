@@ -175,9 +175,13 @@
                 <!-- Modelli: categorie, ricerca e griglia (come il prototipo NUOVAHOME) -->
                 <StackPanel x:Name="TplSection" Spacing="16" HorizontalAlignment="Stretch" MaxWidth="1180">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="14">
-                        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
-                            <StackPanel x:Name="TabsPanel" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" />
-                        </ScrollViewer>
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="4">
+                            <Button x:Name="TabsLeft" Content="‹" Width="34" Height="34" Padding="0" CornerRadius="17" FontSize="20" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Background="#FFFDF6" BorderBrush="#E3CFA0" Foreground="#7A5A18" />
+                            <ScrollViewer Grid.Column="1" x:Name="TabsScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+                                <StackPanel x:Name="TabsPanel" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center" />
+                            </ScrollViewer>
+                            <Button Grid.Column="2" x:Name="TabsRight" Content="›" Width="34" Height="34" Padding="0" CornerRadius="17" FontSize="20" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" Background="#FFFDF6" BorderBrush="#E3CFA0" Foreground="#7A5A18" />
+                        </Grid>
                         <Border Grid.Column="1" Classes="pill" Width="210" Padding="14,0" Height="40" Background="#FFFDF6" BorderBrush="#E3CFA0">
                             <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                                 <Path Width="16" Height="16" Stretch="Uniform" Stroke="#6B5A3A" StrokeThickness="1.6" StrokeLineCap="Round" Data="M11 4a7 7 0 100 14 7 7 0 000-14z M21 21l-5-5" VerticalAlignment="Center" />

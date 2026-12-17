@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Stilo.Office.Project</RootNamespace>
+    <AssemblyName>Stilo.Office.Project</AssemblyName>
+    <Description>Project planning engine for Stilo Office: tasks, outline, dependencies, calendars, resources, critical path. No UI dependencies.</Description>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Stilo.Office.Project.Tests" />
+  </ItemGroup>
+
+</Project>

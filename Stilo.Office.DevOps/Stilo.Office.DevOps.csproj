@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Stilo.Office.DevOps</RootNamespace>
+    <AssemblyName>Stilo.Office.DevOps</AssemblyName>
+    <Description>Azure DevOps (REST API 7.1) client and work item synchronisation for Stilo Office Project. No UI dependencies.</Description>
+    <IsPackable>false</IsPackable>
+    <!-- Core/ and Api/ are copied from our Kodinn.AzureDevOps library, itself derived from Microsoft's MIT-licensed azure-devops-python-api (see THIRD-PARTY-NOTICES.md). -->
+    <NoWarn>$(NoWarn);CS1591;CS8981</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Stilo.Office.Project\Stilo.Office.Project.csproj" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+    <InternalsVisibleTo Include="Stilo.Office.DevOps.Tests" />
+  </ItemGroup>
+
+</Project>

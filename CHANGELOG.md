@@ -6,6 +6,43 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 ### Added
+- Project: resource levelling now splits a task that is already under way (it pauses on the clashing day and goes on afterwards) instead of always postponing it whole; the Gantt bar shows the gap.
+- Project: regional public holidays (Italian patron saints by city, German Länder, Spanish communities, Scotland and Northern Ireland, Alsace-Moselle, Lisbon and Porto, some US states, Swiss cantons, Austrian Länder), chosen for the project calendar and per person.
+- Settings: new Connections tab: saved connections to external services (Azure DevOps first), with the whole list, names and tokens included, encrypted in a single file tied to the Windows account.
+- Project: the Azure DevOps windows can pick a saved connection or remember a new one.
+- Project: the Stilo throbber (the nib mark with the writing ink line, ported from the web one) covers the whole application during slow operations: Azure DevOps connect, load, sync and import, Excel, Microsoft Project and report export, timesheet export, subproject and Microsoft Project import.
+- Project: import from Azure DevOps with the user choosing which projects, which teams (their people become resources) and which work items to bring in; read-only on the server.
+- Project: up to eleven baselines (save, show under the Gantt bars, delete) with the finish slip against each one.
+- Project: task types (fixed units, fixed duration, fixed work where more people shorten the task) and manual scheduling that keeps a start date whatever the predecessors do.
+- Project: near-critical paths (a task is critical when its slack is within a chosen number of days) and a network diagram tab with the critical path in red.
+- Project: custom fields (text, number, date, yes/no), filters (text, critical, late, hide completed, person) and saved views.
+- Project: subprojects: insert another project file under a summary task and refresh it from its file later.
+- Project: built-in printable reports: overview, late tasks, milestones, overallocated people, cash flow by month, workload by person.
+- Project: public holidays by country (Italy, Germany, France, Spain, Portugal, United Kingdom, United States, Switzerland, Austria; Easter-based days computed for any year). The wizard asks which country's calendar to use, and the Planning tab can add other countries, single dates, working weekdays and hours per day.
+- Project: personal calendars. Each person can follow another country's holidays and have their own working weekdays (part-time); overloads, absences and the timesheet's planned hours take this into account.
+- Project: resource levelling. Postpones tasks (the ones with slack first) until nobody is booked above their capacity, shows how many tasks moved and the new finish date, and can be cleared to restore the plan.
+- Project: six task constraints as in Microsoft Project (start/finish no earlier or no later than, must start on, must finish on), used by the schedule and the slack, reported when broken, and kept in the file and in the Microsoft Project XML.
+- Project: new start page with a hero banner, project-kind cards with tags and a recommended badge, a recent-projects table (last opened, type, team faces and progress), a shortcut to all templates and a Microsoft Project XML import button.
+- Project: attachments on decisions, specifications and runbooks. A popup attaches any file; Office documents open in the right Stilo module (Writer, Calc, Diagrams, Slides), and a new document can be started in any of them.
+- Project: import and export of Microsoft Project XML (MSPDI): tasks, outline, links with type and lag, constraints, people and assignments; the import creates a new .sprj next to the file.
+- Project: Azure DevOps synchronisation. Connect with a personal access token, compare the plan with the work items (new, changed, conflicts) and tick what to receive and what to send, field by field; tasks keep their link to the work item, parent/child and dependencies are carried over. The token is saved inside the project file, encrypted for the user, never as plain text. Providers are pluggable so other trackers can be added.
+- Project: Documentation tab with architecture decision records (ADR), specifications with traceable requirements (MoSCoW, acceptance criteria, linked task) and runbooks with review dates; Markdown export (single or all), Excel sheets, and alerts for overdue runbook reviews, proposed decisions and untraced requirements. Saved in the .sprj file.
+- Project: monthly timesheet per person with hours editable in place, the person's tasks on the left, and a reconciliation report exportable to Excel, CSV, printable HTML (PDF), Markdown and JSON; booked hours drive the real cost.
+- Project: catalogue of cloud and AI providers and FinOps broken down by provider.
+- Project: new-project wizard on start (blank, software, marketing campaign, event, or a complete sample): pick the kind, then name, start date, currency, budget and revenue; the sample project is now a template in the home page instead of loading by itself.
+- Project: economics with a project currency (18 currencies, symbol written out so it always displays correctly), budget, revenue, target margin, planned vs forecast cost, and a clear loss / low-margin / on-track verdict.
+- Project: costs beyond people (equipment, licences, office, travel, cloud, AI) with supplier, accountable person, monthly recurrence and real spending to date.
+- Project: FinOps for cloud and AI: planned vs actual vs end-of-project projection at the current monthly pace, spending caps, and a person accountable for AI use.
+- Project: earned-value indices (PV, EV, AC, CPI, SPI, EAC, ETC, VAC), S-curve and a dashboard with charts for cost by category, month and role, task status, work per person, economics and FinOps.
+- Project: automatic warnings for delays, missed deadlines, budget overruns, loss, overbooked or absent people, AI without an owner, high risks, with advice on adding people or funds.
+- Project: team availability (holidays, time off, sick leave), where each person works (office, remote, hybrid) and in which office, meetings with place and attendees (sendable to the Calendar), offices and a risk register.
+- Project: export the whole project to Excel (.xlsx) with summary indicators, tasks, team, roles, costs, FinOps, absences, meetings, offices and risks, in the interface language.
+- Project: new native module for project planning (`.sprj`): task grid with completion circles, collapsible summary tasks and dependency chips (FS/SS/FF/SF with lag), Gantt chart with dependency links, milestones, today line, zoom and critical path, Kanban board (drag a card between To do / In progress / Done), task editor and a sample project.
+- Project: team management with a census of people (role, own hourly rate, email, notes), roles with a standard hourly rate (people without their own rate cost the role rate), and work hours and planned cost per person, per role and for the whole project.
+- Project: “Add to Calendar” sends the selected task to the Calendar as an all-day event with a reminder (1 day, 2 days, 1 week before, at the start, or none); sending it again updates the same event.
+- Calc: table styles (8 Stilo looks) and a style option on PivotTables (Stilo.Calc 1.3.0).
+- Calc: chart trendlines (linear, exponential, polynomial, moving average), combo charts and a second value axis, also saved in XLSX (Stilo.Calc 1.3.0).
+- Home: four new Calc templates – Sales analysis (data table and two PivotTables), KPI dashboard (combo chart with second axis and trendline), Inventory (stock value, reorder flags, PivotTable) and Task tracker (status and hours PivotTables).
 - Calendar: new native module (Avalonia, no Blazor) – tasks on the left, calendar on the right with Day, Week and Month views, a live current-time line, drag to create, move and resize events, multi-day and all-day bars, repeating events, colors, a mini month and keyboard shortcuts (T, D, W, M, arrows, Ctrl+N).
 - Calendar: drag a task from the list onto the calendar to schedule it – drop on the time grid for a date and time (snapped), on the all-day strip or a month cell for a whole day; works for tasks without a date and to reschedule dated ones.
 - Calendar: reminders with several lead times per item, snooze, catch-up of reminders missed while the app was closed, a topmost reminder window with buttons to open the linked URL and the attached document (opened in Stilo Office when supported), sound and system notifications (macOS, Linux).
@@ -84,6 +121,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Home card, rail button and "New document" entry for Diagrams, in all six languages.
 
 ### Changed
+- Project: the duration of a task now follows the calendar of the people assigned (own weekdays, country and region holidays): it stretches over the days when at least one of them works.
+- Project: US holidays falling on a weekend are observed on the Friday or Monday, and UK ones move to the next free weekday.
+- Project: the top bar keeps zoom and Today; export, levelling, baselines, Project files and DevOps are grouped in a More menu.
 - Images: toolbar icons redrawn as one consistent two-tone set on a fixed 24 px grid (outline + gold fill now line up), including new Pen, Magic eraser, Clone stamp, Gradient and Perspective crop icons.
 - Version bumped to 0.1.14-beta (shown in About, under Settings > General); Stilo.Calc 1.2.2, Editor 1.4.4, Pdf 1.1.2, Theme 1.2.3.
 - Images: printing goes straight to the system printer (printer picker, copies, real paper size) instead of generating a PDF; PDF is only for "Save as PDF" and non-Windows systems.
@@ -95,6 +135,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Updated to Stilo.Documents 1.4.0 and Stilo.Diagrams 1.1.1.
 
 ### Fixed
+- Project: with a saved connection the Azure DevOps window said the URL was missing when only the project was; it now says which one and remembers the last project used.
+- Project: going back from the details step of the new project wizard closed the application.
+- Project: short summary bars in the Gantt (one or two days) were drawn as a black blob; they now use a slim bar with readable ends.
+- Project: Azure DevOps assignees were read as a type name instead of the person's name.
+- Project: Azure DevOps sync could not read projects with relations (expand and fields together) and silently stopped at 5000 work items; it now reads them all in pages.
+- Project: baseline numbers out of range are refused; fixed-work tasks with nobody assigned now warn.
+- Project: the Gantt zoom slider thumb was invisible (green on the green bar).
+- Project: the Kanban board now follows the active filter.
+- Home: the template category bar scrolls with < and > buttons instead of cutting the labels.
+- Project: saved .sprj files can be reopened from the shell (the extension was missing from the supported formats).
+- Calc: rows can now be resized by dragging the row-header border (all selected rows together); row heights are kept in layout, charts, printing and XLSX (Stilo.Calc 1.2.3).
 - Presentations: the ribbon title no longer says "Welcome to Stilo Presentation" for every deck; it shows the file or template name (Stilo.Presentation 1.2.2, `FileName` parameter).`n- Images: history entries for warp, puppet warp, select and mask, content-aware scale and fill pattern are translated in all six languages (1267 locale keys per language, none missing).
 - Images: Straighten no longer leaves a transparent corner pixel (crops 2 px inside the rotated frame); selection-to-path no longer reads staircase edges as corners.
 - Images: tool icons no longer drift between outline and gold fill (fixed 24 px grid).

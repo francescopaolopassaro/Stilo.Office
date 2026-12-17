@@ -22,9 +22,36 @@ Stilo Office is a **lightweight, elegant and free** office suite: write, calcula
 |---|---|
 | ![Slides](assets/screenshots/slides-office.jpg) | ![Pdf](assets/screenshots/pdf-office.jpg) |
 
+### Project (the *Complete sample* project that ships with the module)
+
+| Gantt with critical path | Board (Kanban) |
+|---|---|
+| ![Gantt](assets/screenshots/project-gantt.png) | ![Board](assets/screenshots/project-board.png) |
+
+| Team | Planning and calendars |
+|---|---|
+| ![Team](assets/screenshots/project-team.png) | ![Planning](assets/screenshots/project-planning.png) |
+
+| Costs and FinOps | Network diagram |
+|---|---|
+| ![Costs](assets/screenshots/project-costs.png) | ![Network](assets/screenshots/project-network.png) |
+
+| Documentation (ADR, specifications, runbooks) | Dashboard |
+|---|---|
+| ![Documentation](assets/screenshots/project-docs.png) | ![Dashboard](assets/screenshots/project-dashboard.png) |
+
 ## Features
 
-- **Five modules in one executable**: Writer (documents, Markdown, HTML, DOCX, PDF), Calc (formulas, multiple sheets, XLSX/CSV/TSV), Presentations (PPTX), Pdf (reading and annotations) and Diagrams (Visio VSDX/VSD/VDX and Mermaid).
+- **Eight modules in one executable**: Writer (documents, Markdown, HTML, DOCX, PDF), Calc (formulas, multiple sheets, XLSX/CSV/TSV), Presentations (PPTX), Pdf (reading and annotations), Diagrams (Visio VSDX/VSD/VDX and Mermaid), Images, Calendar and Project (below).
+- **Project module** (native Avalonia, `.sprj` files), a project planner in the spirit of Microsoft Project:
+  - *Planning*: task grid, Gantt with critical and near-critical paths, network (PERT) diagram, Kanban board, dependencies (FS/SS/FF/SF with lag), six constraints, task types (fixed units, duration, work), manual scheduling, up to eleven baselines, subprojects, custom fields, filters and saved views.
+  - *Calendars*: public holidays for nine countries, regional holidays (patron saints, Länder, communities, cantons, states), US and UK weekend shifts, and a personal calendar per person (country, region, part-time) that also changes how long a task lasts.
+  - *Resources*: team census with roles and rates, availability, absences, meetings, offices, levelling that postpones or splits tasks, monthly timesheet.
+  - *Money*: project currency, budget, revenue, costs beyond people, FinOps for cloud and AI, earned value (CPI, SPI, EAC…), S-curve and dashboard with automatic warnings.
+  - *Documentation*: architecture decision records, specifications with requirements, runbooks, and attachments that open in the right Stilo module.
+  - *Exchange*: Microsoft Project XML import and export, Excel export, printable reports, Azure DevOps synchronisation and a selective import (choose projects, teams and work items; read-only on the server).
+  - Slow operations show the Stilo throbber over the whole application.
+- **Saved connections**: Settings → Connections keeps the connections to external services (Azure DevOps first). The whole list, names and tokens included, is encrypted in one file tied to your Windows account.
 - **Several documents at once**: one tab per document, unsaved-changes indicator, recent files.
 - **Light theme** with gold accents, designed to feel modern and calm.
 - **6 languages** — English, Italiano, Français, Deutsch, Español, Português — applied to both the shell and the components. A first-run wizard lets you choose the language and file associations.
@@ -101,7 +128,10 @@ Stilo.Office.slnx
 │   ├── locales/           i18n texts in Pkl (Locale.pkl + one file per language)
 │   └── wwwroot/           index.html, CSS, throbber
 ├── Stilo.Office.Blazor/   Razor class library: module pages and file conversions
-└── Stilo.Office.Core/     shared state, native bridges, i18n engine (Loc)
+├── Stilo.Office.Core/     shared state, native bridges, i18n engine (Loc)
+├── Stilo.Office.Project/  project-planning engine (scheduler, costs, calendars, MSPDI), no UI
+├── Stilo.Office.DevOps/   Azure DevOps client, sync, import and the encrypted connection store
+└── Stilo.Office.Project.Tests/  xUnit tests of the Project and DevOps engines
 ```
 
 ## Internationalization (Pkl)

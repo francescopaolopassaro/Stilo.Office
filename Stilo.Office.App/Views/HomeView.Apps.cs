@@ -18,6 +18,7 @@ public partial class HomeView
         (OfficeModule.Pdf, "tag.pdf", "Pdf", "mod.pdf.desc", "ico-pdf", "M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z M14 2v4a2 2 0 0 0 2 2h4 M10 9H8 M16 13H8 M16 17H8"),
         (OfficeModule.Diagrams, "tag.diagrams", "mod.diagrams", "mod.diagrams.desc", "ico-diagrams", "M9 3h6v5H9z M3 16h6v5H3z M15 16h6v5h-6z M12 8v4 M6 16v-4h12v4"),
         (OfficeModule.Images, "tag.images", "mod.images", "mod.images.desc", "ico-images", "M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3z"),
+        (OfficeModule.Project, "tag.project", "mod.project", "mod.project.desc", "ico-calc", "M3 5h18 M3 12h18 M3 19h18 M5 3v4 M5 10v4 M5 17v4 M9 5h8 M12 12h8 M7 19h6"),
         (OfficeModule.Calendar, "tag.calendar", "mod.calendar", "mod.calendar.desc", "ico-images", "M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M16 2v4 M8 2v4 M3 10h18 M8 14h.01 M12 14h.01 M16 14h.01"),
     ];
 

@@ -21,6 +21,8 @@ public partial class HomeView
         new("sales", "reports", OfficeModule.Calc, true), new("orgchart", "diagrams", OfficeModule.Diagrams, true), new("loan", "sheets", OfficeModule.Calc, false),
         new("deckblank", "slides", OfficeModule.Presentations, false), new("sheetblank", "sheets", OfficeModule.Calc, false),
         new("diagblank", "diagrams", OfficeModule.Diagrams, false), new("imageblank", "images", OfficeModule.Images, false),
+        new("pivotsales", "sheets", OfficeModule.Calc, true), new("kpi", "reports", OfficeModule.Calc, true), new("inventory", "sheets", OfficeModule.Calc, false), new("tasks", "sheets", OfficeModule.Calc, false),
+        new("projectdemo", "project", OfficeModule.Project, true), new("projectblank", "project", OfficeModule.Project, false),
     ];
 
     private static readonly (string id, string icon)[] Cats =
@@ -33,6 +35,7 @@ public partial class HomeView
         ("reports", "M5 20V12 M10 20V7 M15 20v-6 M20 20V4"),
         ("diagrams", "M6 6a2 2 0 100 .01 M18 6a2 2 0 100 .01 M12 19a2 2 0 100 .01 M8 6.5l3 11 M16 6.5l-3 11 M8 6h8"),
         ("images", "M4 5h16v14H4z M4 16l5-5 4 4 3-3 4 4 M15.5 9.5a1.2 1.2 0 100 .01"),
+        ("project", "M3 5h18 M3 12h18 M3 19h18 M5 3v4 M5 10v4 M5 17v4"),
     ];
 
     private string _cat = "rec";
@@ -42,6 +45,22 @@ public partial class HomeView
         SearchBox.PropertyChanged += (_, e) => { if (e.Property == TextBox.TextProperty) BuildTemplates(); };
         SearchBox.Watermark = Loc.T("home.tpl.search");
         Loc.Instance.Changed += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => { SearchBox.Watermark = Loc.T("home.tpl.search"); BuildTabs(); BuildTemplates(); });
+        // la rotella scorre la barra delle categorie in orizzontale
+        TabsScroll.PointerWheelChanged += (_, e) =>
+        {
+            var d = Math.Abs(e.Delta.Y) > Math.Abs(e.Delta.X) ? e.Delta.Y : -e.Delta.X;
+            TabsScroll.Offset = TabsScroll.Offset.WithX(Math.Max(0, TabsScroll.Offset.X - d * 60));
+            e.Handled = true;
+        };
+        TabsLeft.Click += (_, _) => TabsScroll.Offset = TabsScroll.Offset.WithX(Math.Max(0, TabsScroll.Offset.X - 260));
+        TabsRight.Click += (_, _) => TabsScroll.Offset = TabsScroll.Offset.WithX(Math.Min(TabsScroll.Extent.Width - TabsScroll.Viewport.Width, TabsScroll.Offset.X + 260));
+        TabsScroll.ScrollChanged += (_, _) =>
+        {
+            var overflow = TabsScroll.Extent.Width > TabsScroll.Viewport.Width + 1;
+            TabsLeft.IsVisible = TabsRight.IsVisible = overflow;
+            TabsLeft.IsEnabled = TabsScroll.Offset.X > 1;
+            TabsRight.IsEnabled = TabsScroll.Offset.X < TabsScroll.Extent.Width - TabsScroll.Viewport.Width - 1;
+        };
         BuildTabs(); BuildTemplates();
     }
 
@@ -64,6 +83,7 @@ public partial class HomeView
             b.Classes.Add("tab");
             b.Click += (_, _) => { _cat = cid; BuildTabs(); BuildTemplates(); };
             TabsPanel.Children.Add(b);
+            if (selected) Avalonia.Threading.Dispatcher.UIThread.Post(() => b.BringIntoView(), Avalonia.Threading.DispatcherPriority.Loaded);
         }
     }
 
@@ -100,6 +120,7 @@ public partial class HomeView
     private void OpenTemplate(Tpl t)
     {
         if (t.Module == OfficeModule.Images && TopLevel.GetTopLevel(this) is MainWindow mw) { mw.RequestNewImage(); return; }
+        if (t.Id == "projectdemo") { OfficeShellState.Instance.NewSession(OfficeModule.Project, null, Loc.T("prj.demo.name"), Stilo.Office.Project.SampleProject.Create(Loc.T("prj.demo.name"))); return; }
         if (!Stilo.Office.Blazor.Documents.TemplateFactory.Open(t.Id)) OfficeShellState.Instance.NewSession(t.Module);
     }
 
@@ -190,9 +211,32 @@ public partial class HomeView
                 Page(c, 22, 12, 170, 108); c.Children.Add(R(32, 20, 54, 3, "#333", 1));
                 for (var k = 0; k < 9; k++) c.Children.Add(R(34 + k * 8.5, 74 - 8 - k * 3.6, 6, 8 + k * 3.6, "#3F7FC8"));
                 c.Children.Add(P("M110 56 L124 46 L136 52 L150 36 L164 40 L180 24", null, "#2B64B8", 1.6)); Bars(c, 104, 70, 76, 4, 5.4); Bars(c, 32, 84, 60, 3, 5.4); break;
+            case "pivotsales":
+                Page(c, 22, 12, 170, 108); c.Children.Add(R(32, 20, 60, 3, "#333", 1));
+                c.Children.Add(R(32, 30, 56, 8, "#1A73E8", 1)); for (var k = 0; k < 5; k++) c.Children.Add(R(32, 38 + k * 8, 56, 8, k % 2 == 0 ? "#FFFFFF" : "#E8F0FE", 0, "#A8C7FA"));
+                c.Children.Add(R(98, 30, 84, 8, "#E67E22", 1)); for (var k = 0; k < 4; k++) c.Children.Add(R(98, 38 + k * 8, 84, 8, k % 2 == 0 ? "#FFFFFF" : "#FDF0E3", 0, "#F1B985"));
+                c.Children.Add(R(98, 70, 84, 8, "#F8D5B0", 0)); for (var k = 0; k < 4; k++) c.Children.Add(R(104 + k * 18, 106 - (k + 2) * 6, 10, (k + 2) * 6, "#2E9E5B")); break;
+            case "kpi":
+                Page(c, 22, 12, 170, 108); c.Children.Add(R(32, 20, 54, 3, "#333", 1));
+                for (var k = 0; k < 7; k++) c.Children.Add(R(36 + k * 20, 100 - (14 + k * 6), 12, 14 + k * 6, "#16A0B3"));
+                c.Children.Add(P("M40 78 L58 70 L76 74 L96 60 L116 56 L136 44 L156 34", null, "#E67E22", 1.8)); c.Children.Add(P("M36 90 L170 36", null, "#8E44AD", 1.2)); break;
+            case "inventory":
+                Page(c, 22, 12, 170, 108); c.Children.Add(R(32, 20, 148, 8, "#E67E22", 1));
+                for (var k = 0; k < 8; k++) { c.Children.Add(R(32, 28 + k * 8, 148, 8, k % 2 == 1 ? "#FDF0E3" : "#FFFFFF", 0, "#F1B985")); c.Children.Add(R(140, 30 + k * 8, 30, 4, k == 2 || k == 5 ? "#C0392B" : "#2E9E5B", 2)); }
+                break;
+            case "tasks":
+                Page(c, 22, 12, 170, 108); c.Children.Add(R(32, 20, 90, 8, "#2B2F36", 1));
+                for (var k = 0; k < 8; k++) { c.Children.Add(R(32, 28 + k * 8, 90, 8, k % 2 == 1 ? "#ECEEF1" : "#FFFFFF", 0, "#B0B5BE")); c.Children.Add(R(36, 30 + k * 8, 4, 4, k < 3 ? "#2E9E5B" : "#FFFFFF", 2, "#9AA0A6")); }
+                c.Children.Add(P("M152 60 L152 36 A24 24 0 0 1 174 70 Z", "#1A73E8")); c.Children.Add(P("M152 60 L174 70 A24 24 0 0 1 134 80 Z", "#E67E22")); c.Children.Add(P("M152 60 L134 80 A24 24 0 0 1 152 36 Z", "#2E9E5B")); break;
             case "diagblank":
                 Page(c, 22, 12, 170, 108); c.Children.Add(R(84, 22, 46, 20, "#EEE6FB", 3, "#8E5DD6")); c.Children.Add(R(50, 70, 46, 20, "#EEE6FB", 3, "#8E5DD6")); c.Children.Add(R(118, 70, 46, 20, "#EEE6FB", 3, "#8E5DD6"));
                 c.Children.Add(P("M107 42 V56 M73 70 V56 H141 V70", null, "#8E5DD6", 1.3)); break;
+            case "projectdemo":
+                Page(c, 22, 12, 170, 108); c.Children.Add(R(22, 12, 170, 12, "#2F7D3E", 0)); c.Children.Add(R(30, 32, 40, 6, "#2F7D3E", 3)); c.Children.Add(R(60, 44, 54, 6, "#1F6FD6", 3)); c.Children.Add(R(100, 56, 44, 6, "#1F6FD6", 3)); c.Children.Add(R(130, 68, 50, 6, "#C0392B", 3)); c.Children.Add(R(60, 80, 36, 6, "#9DB8E8", 3));
+                c.Children.Add(P("M70 38 V47 M114 50 V59 M144 62 V71", null, "#7A7A7A", 1)); break;
+            case "projectblank":
+                Page(c, 22, 12, 170, 108); c.Children.Add(R(22, 12, 170, 12, "#2F7D3E", 0)); for (var k = 0; k < 5; k++) { c.Children.Add(R(30, 34 + k * 14, 150, 1, "#DADFDA")); c.Children.Add(new Ellipse { Width = 7, Height = 7, Stroke = B("#9AA39A"), StrokeThickness = 1, [Canvas.LeftProperty] = 32.0, [Canvas.TopProperty] = 36.0 + k * 14 }); }
+                break;
             case "imageblank":
                 Page(c, 40, 14, 134, 98); c.Children.Add(R(46, 20, 122, 86, "#EAF2FB")); c.Children.Add(new Ellipse { Width = 14, Height = 14, Fill = B("#E8B23C"), [Canvas.LeftProperty] = 138.0, [Canvas.TopProperty] = 28.0 });
                 c.Children.Add(P("M46 106 L82 62 L104 86 L124 70 L168 106 Z", "#7DA0C8")); c.Children.Add(P("M46 106 L70 80 L92 106 Z", "#4F7FB0")); break;

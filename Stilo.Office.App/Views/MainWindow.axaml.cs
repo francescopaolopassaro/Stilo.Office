@@ -44,6 +44,9 @@ public partial class MainWindow : Window
         NativeBridge.OpenFile = PickOpenFileAsync;
         NativeBridge.SaveFile = PickSaveFileAsync;
 
+        Project.ProjectActions.OpenInApp = p => { OpenPath(p); return FileFormats.IsSupported(p); };
+        Project.ProjectActions.BrowseTemplates = () => { BringToFront([]); _state.ActivateOrCreate(OfficeModule.Home); };
+        Project.ProjectActions.NewIn = m => { BringToFront([]); _state.NewSession(m); };
         Calendar.CalActions.OpenInApp = p => { OpenPath(p); return FileFormats.IsSupported(p); };
         Calendar.ReminderPopup.OpenCalendar = () => Dispatcher.UIThread.Post(() => { BringToFront([]); _state.ActivateOrCreate(OfficeModule.Calendar); });
         Stilo.Office.Core.Calendar.ReminderService.Instance.Due += Calendar.ReminderPopup.Show;
@@ -406,6 +409,20 @@ public partial class MainWindow : Window
                     await Task.Run(() => DocumentIO.WriteFile(target, bytes));
                     break;
                 }
+                case OfficeModule.Project:
+                {
+                    if (session.Document is not Stilo.Office.Project.ProjectPlan plan) return false;
+                    bool reuse = !forceSaveAs && path is not null && ext == Stilo.Office.Project.ProjectFile.Extension;
+                    if (!reuse)
+                    {
+                        path = await PickSaveFileAsync(
+                            (string.IsNullOrWhiteSpace(plan.Name) ? "project" : plan.Name) + Stilo.Office.Project.ProjectFile.Extension, [Stilo.Office.Project.ProjectFile.Extension]);
+                        if (path is null) return false;
+                    }
+                    var target = path!;
+                    await Task.Run(() => Stilo.Office.Project.ProjectFile.Save(plan, target));
+                    break;
+                }
                 case OfficeModule.Images:
                 {
                     if (session.Document is not ImageDoc imageDoc) return false;
@@ -513,17 +530,72 @@ public partial class MainWindow : Window
 
     private readonly Dictionary<Guid, ImageEditorView> _imageEditors = new();
     private Calendar.CalendarView? _calendar;
+    private readonly Dictionary<Guid, Project.ProjectView> _projects = new();
+    private readonly Dictionary<Guid, Project.ProjectWizard> _projectWizards = new();
 
     /// <summary>Mostra l'editor della sessione Immagini attiva (creato al primo uso) e libera quelli delle sessioni chiuse.</summary>
     private void RefreshNativeHost(OfficeSession? active)
     {
         foreach (var id in _imageEditors.Keys.Where(k => _state.Sessions.All(s => s.Id != k)).ToList())
             _imageEditors.Remove(id);
+        foreach (var id in _projects.Keys.Where(k => _state.Sessions.All(s => s.Id != k)).ToList())
+            _projects.Remove(id);
+        foreach (var id in _projectWizards.Keys.Where(k => _state.Sessions.All(s => s.Id != k)).ToList())
+            _projectWizards.Remove(id);
 
         if (active?.Module == OfficeModule.Calendar)
         {
             _calendar ??= new Calendar.CalendarView();
             NativeHost.Child = _calendar;
+            return;
+        }
+
+        if (active?.Module == OfficeModule.Project)
+        {
+            if (!_projects.TryGetValue(active.Id, out var pv))
+            {
+                // a new project starts with the wizard; the plan exists only once the user has answered it
+                if (active.Document is null && active.Path is null)
+                {
+                    if (!_projectWizards.TryGetValue(active.Id, out var wiz))
+                    {
+                        wiz = new Project.ProjectWizard();
+                        var session = active;
+                        wiz.Created += o =>
+                        {
+                            session.Document = Stilo.Office.Project.ProjectTemplates.Create(o, k => Loc.T("prj." + k));
+                            session.Title = o.Name;
+                            session.IsDirty = true;
+                            _projectWizards.Remove(session.Id);
+                            _state.NotifyChanged();
+                        };
+                        _projectWizards[active.Id] = wiz;
+                    }
+                    NativeHost.Child = wiz;
+                    return;
+                }
+                try
+                {
+                    var plan = active.Document as Stilo.Office.Project.ProjectPlan
+                               ?? Stilo.Office.Project.ProjectFile.Load(active.Path!);
+                    active.Document = plan;
+                    pv = new Project.ProjectView(plan);
+                    pv.Modified += () => active.IsDirty = true;
+                    _projects[active.Id] = pv;
+                }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine("[Stilo.Office] Apertura progetto fallita: " + ex);
+                    var name = active.Path is { } fp ? System.IO.Path.GetFileName(fp) : active.Title;
+                    Dispatcher.UIThread.Post(async () =>
+                    {
+                        _state.Close(active);
+                        await new ErrorWindow(Loc.T("prj.open.err.title"), string.Format(Loc.T("prj.open.err.head"), name), ex.Message).ShowDialog(this);
+                    });
+                    return;
+                }
+            }
+            NativeHost.Child = pv;
             return;
         }
 
@@ -573,6 +645,7 @@ public partial class MainWindow : Window
         RailDiagrams.Classes.Set("active", active?.Module == OfficeModule.Diagrams);
         RailImages.Classes.Set("active", active?.Module == OfficeModule.Images);
         RailCalendar.Classes.Set("active", active?.Module == OfficeModule.Calendar);
+        RailProject.Classes.Set("active", active?.Module == OfficeModule.Project);
         RefreshNativeHost(active);
 
         Title = active is null ? "Stilo Office" : active.Title + " — Stilo Office";

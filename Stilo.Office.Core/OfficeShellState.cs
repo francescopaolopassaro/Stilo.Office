@@ -165,7 +165,7 @@ public sealed class OfficeShellState : INotifyPropertyChanged
     public bool HasActiveSession => ActiveSession is not null;
 
     /// <summary>True se la sessione attiva è un modulo nativo Avalonia (non ospitato nella WebView Blazor).</summary>
-    public bool ActiveIsNative => ActiveSession?.Module is OfficeModule.Images or OfficeModule.Calendar;
+    public bool ActiveIsNative => ActiveSession?.Module is OfficeModule.Images or OfficeModule.Calendar or OfficeModule.Project;
     public bool ActiveIsWeb => ActiveSession is not null && !ActiveIsNative;
 
     /// <summary>Ogni cambiamento (sessioni, attiva, titoli): la chrome e la UI Blazor si ri-agganciano.</summary>

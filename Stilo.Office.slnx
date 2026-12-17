@@ -3,5 +3,7 @@
   <Project Path="Stilo.Office.Blazor/Stilo.Office.Blazor.csproj" />
   <Project Path="Stilo.Office.Core/Stilo.Office.Core.csproj" />
   <Project Path="Stilo.Office.Calendar.Tests/Stilo.Office.Calendar.Tests.csproj" />
+  <Project Path="Stilo.Office.Project/Stilo.Office.Project.csproj" />
+  <Project Path="Stilo.Office.Project.Tests/Stilo.Office.Project.Tests.csproj" />
   <Project Path="Stilo.Office.Images.Tests/Stilo.Office.Images.Tests.csproj" />
 </Solution>

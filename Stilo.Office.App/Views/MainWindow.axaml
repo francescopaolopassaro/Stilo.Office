@@ -437,6 +437,21 @@
                     </StackPanel>
                 </Button>
 
+                <Button x:Name="RailProject"
+                        Classes="rail"
+                        Tag="Project"
+                        ToolTip.Tip="{sys:T mod.project}"
+                        Click="OnRailModuleClick">
+                    <StackPanel Spacing="3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <Path Width="20"
+                          Height="20"
+                          Stretch="Uniform"
+                          Fill="Transparent"
+                          Data="M3 5h18 M3 12h18 M3 19h18 M5 3v4 M5 10v4 M5 17v4 M9 5h8 M12 12h8 M7 19h6" />
+                        <TextBlock Text="{sys:T mod.project}" FontSize="9.5" FontWeight="SemiBold" HorizontalAlignment="Center" Foreground="{Binding $parent[Button].Foreground}" />
+                    </StackPanel>
+                </Button>
+
                 <Button x:Name="RailCalendar"
                         Classes="rail"
                         Tag="Calendar"
