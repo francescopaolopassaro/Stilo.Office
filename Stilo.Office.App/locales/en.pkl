@@ -29,7 +29,7 @@ strings {
   ["doc.untitled"] = "Untitled"
   ["filter.stilo"] = "Stilo documents"
   ["free.line"] = "A complete office experience. Free."
-  ["hero.lead"] = "The same five components in one free app for everyone: write, calculate, present, sign PDFs and print reports. With Kodinn built in and a secure MCP server for the AI you already use."
+  ["hero.lead"] = "All eight components in one free app for everyone: write, calculate, present, draw diagrams, edit images, sign PDFs, plan projects and keep a calendar. With Kodinn built in and a secure MCP server for the AI you already use."
   ["home.go"] = "Open  →"
   ["home.kicker"] = "WRITE · CALCULATE · PRESENT · READ"
   ["home.new"] = "New document…"

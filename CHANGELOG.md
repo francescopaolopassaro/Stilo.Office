@@ -121,6 +121,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Home card, rail button and "New document" entry for Diagrams, in all six languages.
 
 ### Changed
+- Home: the hero text now speaks of all eight components (Writer, Calc, Slides, Diagrams, Images, Pdf, Project, Calendar) instead of five, in all six languages.
 - Project: the duration of a task now follows the calendar of the people assigned (own weekdays, country and region holidays): it stretches over the days when at least one of them works.
 - Project: US holidays falling on a weekend are observed on the Friday or Monday, and UK ones move to the next free weekday.
 - Project: the top bar keeps zoom and Today; export, levelling, baselines, Project files and DevOps are grouped in a More menu.

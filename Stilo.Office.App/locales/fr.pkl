@@ -29,7 +29,7 @@ strings {
   ["doc.untitled"] = "Sans titre"
   ["filter.stilo"] = "Documents Stilo"
   ["free.line"] = "Une expérience bureautique complète. Gratuite."
-  ["hero.lead"] = "Les cinq mêmes composants dans une application gratuite pour tous : écrire, calculer, présenter, signer des PDF et imprimer des rapports. Avec Kodinn intégré et un serveur MCP sécurisé pour l'IA que vous utilisez déjà."
+  ["hero.lead"] = "Les huit composants dans une seule application gratuite pour tous : écrivez, calculez, présentez, dessinez des diagrammes, retouchez des images, signez des PDF, planifiez vos projets et tenez votre agenda. Avec Kodinn intégré et un serveur MCP sécurisé pour l'IA que vous utilisez déjà."
   ["home.go"] = "Ouvrir  →"
   ["home.kicker"] = "ÉCRIRE · CALCULER · PRÉSENTER · LIRE"
   ["home.new"] = "Nouveau document…"

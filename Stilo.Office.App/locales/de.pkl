@@ -29,7 +29,7 @@ strings {
   ["doc.untitled"] = "Unbenannt"
   ["filter.stilo"] = "Stilo-Dokumente"
   ["free.line"] = "Ein komplettes Office-Erlebnis. Kostenlos."
-  ["hero.lead"] = "Dieselben fünf Komponenten in einer kostenlosen App für alle: schreiben, rechnen, präsentieren, PDFs unterschreiben und Berichte drucken. Mit eingebautem Kodinn und einem sicheren MCP-Server für die KI, die du schon nutzt."
+  ["hero.lead"] = "Alle acht Komponenten in einer kostenlosen App für alle: schreiben, rechnen, präsentieren, Diagramme zeichnen, Bilder bearbeiten, PDFs unterschreiben, Projekte planen und den Kalender führen. Mit eingebautem Kodinn und einem sicheren MCP-Server für die KI, die du schon nutzt."
   ["home.go"] = "Öffnen  →"
   ["home.kicker"] = "SCHREIBEN · RECHNEN · PRÄSENTIEREN · LESEN"
   ["home.new"] = "Neues Dokument…"

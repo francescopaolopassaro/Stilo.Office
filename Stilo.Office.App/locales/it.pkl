@@ -29,7 +29,7 @@ strings {
   ["doc.untitled"] = "Senza titolo"
   ["filter.stilo"] = "Documenti Stilo"
   ["free.line"] = "Un'esperienza da ufficio completa. Gratis."
-  ["hero.lead"] = "Gli stessi cinque componenti in un'unica app gratuita per tutti: scrivi, calcola, presenta, firma i PDF e stampa i report. Con Kodinn integrato e un server MCP sicuro per l'IA che usi già."
+  ["hero.lead"] = "Tutti gli otto componenti in un'unica app gratuita per tutti: scrivi, calcola, presenta, disegna diagrammi, ritocca immagini, firma i PDF, pianifica progetti e tieni il calendario. Con Kodinn integrato e un server MCP sicuro per l'IA che usi già."
   ["home.go"] = "Apri  →"
   ["home.kicker"] = "SCRIVI · CALCOLA · PRESENTA · LEGGI"
   ["home.new"] = "Nuovo documento…"
