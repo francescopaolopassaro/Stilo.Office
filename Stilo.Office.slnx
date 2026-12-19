@@ -6,4 +6,5 @@
   <Project Path="Stilo.Office.Project/Stilo.Office.Project.csproj" />
   <Project Path="Stilo.Office.Project.Tests/Stilo.Office.Project.Tests.csproj" />
   <Project Path="Stilo.Office.Images.Tests/Stilo.Office.Images.Tests.csproj" />
+  <Project Path="Stilo.Office.Ai.Tests/Stilo.Office.Ai.Tests.csproj" />
 </Solution>

@@ -10,6 +10,7 @@ using Stilo.Office.App.Systems;
 using Stilo.Office.Blazor;
 using Stilo.Office.Blazor.Documents;
 using Stilo.Office.Core;
+using Stilo.Office.App.Views.Ai;
 using Stilo.Office.App.Views.Images;
 using Stilo.Office.Images.Engine;
 using Stilo.Office.Images.IO;
@@ -56,6 +57,7 @@ public partial class MainWindow : Window
         _state.FullscreenRequested += OnFullscreenRequested;
         OfficeRecents.Changed += OnRecentsChanged;
         Loc.Instance.Changed += OnLanguageChanged;
+        if (Core.Ai.AiSettings.Instance.DockOpen) ShowAi(true);   // la dock Intelligenza Artificiale si riapre se era aperta
         OfficeRecents.PruneMissing();
         PopulateRecentMenu();
         RefreshChrome();
@@ -204,6 +206,54 @@ public partial class MainWindow : Window
 
     private void OnSettingsClick(object? sender, RoutedEventArgs e) =>
         new SettingsWindow { StartTab = 0 }.ShowDialog(this);
+
+    // ── Intelligenza Artificiale: dock agganciata a destra o staccata in una finestra ───────
+    private AiDock? _aiDock;
+    private AiWindow? _aiWindow;
+
+    private AiDock Ai()
+    {
+        if (_aiDock is not null) return _aiDock;
+        _aiDock = new AiDock();
+        _aiDock.CloseRequested += () => ShowAi(false);
+        _aiDock.DetachToggled += ToggleAiDetached;
+        return _aiDock;
+    }
+
+    private void OnAiClick(object? sender, RoutedEventArgs e) =>
+        ShowAi(_aiWindow is null && !AiDockHost.IsVisible);
+
+    private void ShowAi(bool show)
+    {
+        var dock = Ai();
+        if (!show)
+        {
+            AiDockHost.IsVisible = false; AiDockHost.Child = null;
+            var w = _aiWindow; _aiWindow = null; dock.IsDetached = false;
+            if (w is not null) { w.Content = null; w.Close(); }
+        }
+        else if (_aiWindow is not null) _aiWindow.Activate();
+        else { AiDockHost.Child = dock; AiDockHost.IsVisible = true; }
+        Core.Ai.AiSettings.Instance.DockOpen = show; Core.Ai.AiSettings.Instance.Save();
+    }
+
+    private void ToggleAiDetached()
+    {
+        var dock = Ai();
+        if (_aiWindow is null)
+        {
+            AiDockHost.Child = null; AiDockHost.IsVisible = false;
+            dock.IsDetached = true;
+            _aiWindow = new AiWindow(dock);
+            _aiWindow.Closed += (_, _) => { if (_aiWindow is not null) ShowAi(false); };   // chiusa con la X: la dock si chiude
+            _aiWindow.Show(this);
+        }
+        else
+        {
+            var w = _aiWindow; _aiWindow = null; w.Content = null; w.Close();
+            dock.IsDetached = false; AiDockHost.Child = dock; AiDockHost.IsVisible = true;
+        }
+    }
 
     // ── Nuove voci menu superiore ────────────────────────────────────────────────────────
 

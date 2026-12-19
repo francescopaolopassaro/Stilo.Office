@@ -53,11 +53,17 @@ public sealed class McpSettings
 
     public McpPolicy PolicyOf(McpCategory c) => Policies.TryGetValue(c, out var p) ? p : McpPolicy.Ask;
 
-    public bool IsPathAllowed(string path)
+    /// <summary>File che l'utente ha allegato di sua mano alla chat dell'assistente: vale come consenso per quel file, in questa sessione.</summary>
+    private static readonly HashSet<string> GrantedFiles = new(OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal);
+    public static void GrantFile(string path) { lock (GrantedFiles) GrantedFiles.Add(Path.GetFullPath(path)); }
+
+    /// <param name="readOnly">Lo strumento chiamato solo legge: allora vale anche il consenso ai file allegati dall'utente (mai per scrivere o cancellare).</param>
+    public bool IsPathAllowed(string path, bool readOnly = false)
     {
         try
         {
             var full = Path.GetFullPath(path);
+            if (readOnly) lock (GrantedFiles) if (GrantedFiles.Contains(full)) return true;
             foreach (var f in AllowedFolders)
             {
                 if (string.IsNullOrWhiteSpace(f)) continue;
