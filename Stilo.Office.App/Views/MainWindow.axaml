@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:sys="using:Stilo.Office.App.Systems"
         xmlns:views="using:Stilo.Office.App.Views"
+        xmlns:ai="using:Stilo.Office.App.Views.Ai"
         xmlns:core="using:Stilo.Office.Core"
         x:Class="Stilo.Office.App.Views.MainWindow"
         x:DataType="core:OfficeShellState"
@@ -217,6 +218,7 @@
                         <Button.Flyout>
                             <MenuFlyout Placement="BottomEdgeAlignedLeft">
                                 <MenuItem Header="{sys:T menu.assoc}" Click="OnAssociationsClick" />
+                                <MenuItem Header="{sys:T ia.menu}" Click="OnAiClick" />
                                 <MenuItem Header="{sys:T menu.settings}" Click="OnSettingsClick" />
                             </MenuFlyout>
                         </Button.Flyout>
@@ -255,6 +257,12 @@
                         <StackPanel Orientation="Horizontal" Spacing="7">
                             <Path Width="15" Height="15" Stretch="Uniform" Stroke="#9C7434" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Data="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
                             <TextBlock Text="{sys:T btn.settings}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="ghost" Click="OnAiClick" x:Name="AiButton" >
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <ai:KodinnMark Width="24" Height="24" VerticalAlignment="Center" />
+                            <TextBlock Text="{sys:T ia.button}" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -470,6 +478,10 @@
         </Border>
 
         <!-- ══ Contenuto: WebView Blazor (solo quando c'è una sessione) + home nativa sovrapposta (quando non c'è sessione) ══ -->
+        <!-- Dock «Intelligenza Artificiale»: sta a destra e RESTRINGE il contenuto (la WebView nativa non si può coprire). -->
+        <Border x:Name="AiDockHost" DockPanel.Dock="Right" Width="400" IsVisible="False"
+                BorderBrush="#E5DCCB" BorderThickness="1,0,0,0" />
+
         <Grid>
             <!-- La WebView è un controllo nativo: sta sopra ai controlli Avalonia, quindi va nascosta
                  quando si vede la home (nessuna sessione attiva). Le sessioni restano vive sotto. -->

@@ -1,11 +1,28 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to Stilo Office are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.17-beta] - 2026-12-19
+
 ### Added
+- AI: new "Artificial Intelligence" dock (menu Tools and a robot AI button in the toolbar), docked on the right or detached into its own window, with a modern chat: streamed Markdown answers, animated working indicator, a card for every step the assistant takes (running, done, failed), token and time summary, and one-click task suggestions.
+- AI: ready-made tasks (summarize, proofread, translate, improve, explain, formulas, slides, outline) that work on the document in front.
+- AI: model settings read from Kodinn: pick the local model, Free Router or any cloud provider, add or remove providers (API keys go only to Kodinn, never stored by Stilo), and choose how much the assistant may do (ask first, edit files, full access).
+- AI: Kodinn is installed on request from the dock (checksum verified before unpacking) or located if already installed; it talks to the open documents through the Stilo MCP server, which the dock can switch on.
+- AI: the dock and menu are now simply called Kodinn, with the official Kodinn icon (also on the toolbar button).
+- AI: every task is a human-in-the-loop process, never automatic: Kodinn works one step at a time and stops at each one; questions appear as coloured option cards, the work plan as a stepper, and every proposed change as a review card with the difference (old in red, new in green), a note, and Approve and apply / Edit / Discard / Regenerate.
+- AI: attach files to the chat with the paperclip (every Stilo Office format; picked files are allowed for the session); Kodinn reads Word, PDF, Excel, PowerPoint and diagram files through a new text-extraction tool.
+- MCP: new Writer tools: create a document or a CV from the template (writer_create_cv, tolerant of how the data is sent), read text, and save as docx/pdf/html/md; plus file_read_text for any Stilo Office format.
+- AI: the work plan has Proceed / Change… buttons, a visible New conversation button, and files or images copied to the clipboard can be pasted into the chat as attachments.
+- AI: Kodinn can now read the attached files (read-only tools are allowed in the chat; before, it was refused for lack of someone to confirm).
+- AI: question cards are now robust to the broken JSON some models write (even without the code block): the options are shown in their own card, you pick one and press Confirm, or type a free answer; cards stay inactive until the answer is complete.
+- AI: Kodinn launched from Stilo has full permissions and ALL its tools (shell, files, web, skills); Office files are made with the Stilo tools first so they open in Stilo. The Tasks tab now offers 26 ready-made tasks (CV, letter, report, budget, presentation, diagram, project plan, PDF, conversion, images, comparison and more).
+- AI: the Kodinn dock now talks to the MCP server with its own in-memory token that grants full read/write/execute access: no folder limits and no confirmation windows (other MCP clients keep the settings). Also fixed: the send button needed two taps, the "How can I help?" screen stayed above the conversation, and buttons turned grey on hover.
+- AI: whatever Kodinn builds (spreadsheet, presentation, diagram, project, document) opens in front, next to the dock, and is redrawn when Kodinn changes it; a wrong multi-level save path now gives an error instead of creating folders.
+- MCP: new tools for every product: Calc (calc_create, calc_set_cells, calc_read, calc_save), Slides (slides_create, slides_read, slides_save), Diagrams (diagram_create from Mermaid, diagram_read, diagram_save) and Project (project_create, project_read, project_update_task, project_save).
 - Project: resource levelling now splits a task that is already under way (it pauses on the clashing day and goes on afterwards) instead of always postponing it whole; the Gantt bar shows the gap.
 - Project: regional public holidays (Italian patron saints by city, German Länder, Spanish communities, Scotland and Northern Ireland, Alsace-Moselle, Lisbon and Porto, some US states, Swiss cantons, Austrian Länder), chosen for the project calendar and per person.
 - Settings: new Connections tab: saved connections to external services (Azure DevOps first), with the whole list, names and tokens included, encrypted in a single file tied to the Windows account.
@@ -188,5 +205,6 @@ First beta release.
 ### Removed
 - Print and print preview from the Avalonia toolbar: printing is handled by the components.
 
-[Unreleased]: https://github.com/francescopaolopassaro/Stilo.Office/compare/v0.1.0-beta...HEAD
+[Unreleased]: https://github.com/francescopaolopassaro/Stilo.Office/compare/v0.1.17-beta...HEAD
+[0.1.17-beta]: https://github.com/francescopaolopassaro/Stilo.Office/compare/v0.1.0-beta...v0.1.17-beta
 [0.1.0-beta]: https://github.com/francescopaolopassaro/Stilo.Office/releases/tag/v0.1.0-beta

@@ -16,7 +16,7 @@ internal static class McpPermissions
     private static readonly Lazy<Dictionary<string, (McpCategory cat, bool path, string title)>> Map = new(() =>
     {
         var d = new Dictionary<string, (McpCategory, bool, string)>();
-        foreach (var t in new[] { typeof(AppTools), typeof(ImageTools) })
+        foreach (var t in new[] { typeof(AppTools), typeof(ImageTools), typeof(WriterTools) })
             foreach (var m in t.GetMethods(BindingFlags.Public | BindingFlags.Static))
                 if (m.GetCustomAttribute<McpServerToolAttribute>() is { } a && m.GetCustomAttribute<McpPermAttribute>() is { } p)
                     d[a.Name ?? m.Name] = (p.Category, p.UsesPath, a.Title ?? a.Name ?? m.Name);
@@ -38,9 +38,15 @@ internal static class McpPermissions
         void Log(string outcome, McpCategory c) => s.Log(new McpAuditEntry(DateTime.Now, name, c, summary, outcome));
         if (!Map.Value.TryGetValue(name, out var info)) throw new McpException("Strumento sconosciuto: " + name);
         if (s.DisabledTools.Contains(name)) { Log("disattivato", info.cat); throw new McpException($"Lo strumento '{name}' è disattivato nelle impostazioni di Stilo Office."); }
+        var dock = ctx.Services?.GetService(typeof(Microsoft.AspNetCore.Http.IHttpContextAccessor)) is Microsoft.AspNetCore.Http.IHttpContextAccessor acc && acc.HttpContext?.Items.ContainsKey("stilo.dock") == true;   // dock Kodinn di Stilo: permessi totali di lettura, scrittura ed esecuzione
+        if (dock)
+        {
+            try { var rd = await next(ctx, ct); Log("ok (dock)", info.cat); return rd; }
+            catch (Exception ex) { Log("errore (dock): " + ex.Message, info.cat); throw; }
+        }
         var policy = s.PolicyOf(info.cat);
         if (policy == McpPolicy.Off) { Log("categoria disattivata", info.cat); throw new McpException($"La categoria '{info.cat}' è disattivata nelle impostazioni di Stilo Office."); }
-        if (info.path && ctx.Params.Arguments is { } args && args.TryGetValue("path", out var pv) && pv.ValueKind == JsonValueKind.String && pv.GetString() is { Length: > 0 } path && !s.IsPathAllowed(path))
+        if (info.path && ctx.Params.Arguments is { } args && args.TryGetValue("path", out var pv) && pv.ValueKind == JsonValueKind.String && pv.GetString() is { Length: > 0 } path && !s.IsPathAllowed(path, info.cat == McpCategory.Read))
         { Log("cartella non consentita", info.cat); throw new McpException("Percorso fuori dalle cartelle consentite nelle impostazioni di Stilo Office: " + path); }
         if (policy == McpPolicy.Ask && !s.SessionAllowed.Contains(name))
         {

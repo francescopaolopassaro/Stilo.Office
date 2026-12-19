@@ -81,38 +81,55 @@ public static class TemplateFactory
 
     private static string Dots(int n) => string.Concat(Enumerable.Repeat("●", n)) + string.Concat(Enumerable.Repeat("○", 5 - n));
 
-    private static string CvHtml()
+    private static string CvHtml() => BuildCv(new CvData(
+        "ALEXANDRA MORGAN", "SENIOR PRODUCT DESIGNER",
+        ["alexandra.morgan@example.com", "+1 (555) 014-2277", "Seattle, WA", "linkedin.com/in/alexandramorgan", "alexandramorgan.design"],
+        "Product designer with 10+ years of experience shaping digital products used by millions. I combine research, systems thinking and craft to turn complex problems into simple, delightful experiences — and I enjoy leading teams that do the same.",
+        [new CvSkill("Product strategy", 5), new CvSkill("UX research", 5), new CvSkill("Interaction design", 5), new CvSkill("Design systems", 4), new CvSkill("Prototyping (Figma)", 5), new CvSkill("Data analysis", 3)],
+        ["English — native", "Spanish — fluent", "French — intermediate"],
+        [new CvEducation("M.Des. Interaction Design", "University of Washington", "2012 – 2014"), new CvEducation("B.A. Visual Communication", "Oregon State University", "2008 – 2012")],
+        [new CvJob("Lead Product Designer", "Lumen Health", "2021 – Present", ["Led a team of 7 designers across mobile and web, shipping the redesigned patient app (4.8★, +38% weekly active users).", "Built the company design system, cutting design-to-build time by 40%.", "Partnered with product and engineering to define a 3-year experience roadmap."]),
+         new CvJob("Senior Product Designer", "Brightpath", "2017 – 2021", ["Designed the onboarding flow that raised activation from 41% to 63%.", "Ran 120+ user interviews and usability studies that informed the pricing redesign.", "Mentored 5 junior designers; two were promoted within 18 months."]),
+         new CvJob("Product Designer", "Studio Kite", "2014 – 2017", ["Delivered web and mobile projects for 15+ clients in fintech, retail and education.", "Introduced a lightweight research practice adopted across the agency."])],
+        "Red Dot Design Award 2023 · Speaker, Config 2022 · Featured in <em>Fast Company</em> “Most Innovative Health Apps” 2022", CvLabels.For("en")));
+
+    private static string Esc(string? t) => System.Net.WebUtility.HtmlEncode(t ?? "");
+
+    /// <summary>Costruisce il curriculum con lo stesso aspetto del modello (intestazione blu, colonna crema, dettagli oro) a partire dai dati.</summary>
+    public static string BuildCv(CvData d)
     {
-        var skills = new (string, int)[] { ("Product strategy", 5), ("UX research", 5), ("Interaction design", 5), ("Design systems", 4), ("Prototyping (Figma)", 5), ("Data analysis", 3) };
         var sb = new StringBuilder();
-        sb.Append($"<table style=\"width:100%;border-collapse:collapse\">");
-        sb.Append($"<tr><td colspan=\"2\" style=\"background:{Navy};padding:30px 32px\"><p style=\"margin:0;font-family:{Serif};font-size:36px;color:#fff;letter-spacing:.06em\">ALEXANDRA MORGAN</p><p style=\"margin:8px 0 0;font-family:{Sans};font-size:12px;letter-spacing:.28em;color:#E3C06B;font-weight:700\">SENIOR PRODUCT DESIGNER</p></td></tr>");
+        var l = d.Labels;
+        sb.Append("<table style=\"width:100%;border-collapse:collapse\">");
+        sb.Append($"<tr><td colspan=\"2\" style=\"background:{Navy};padding:30px 32px\"><p style=\"margin:0;font-family:{Serif};font-size:36px;color:#fff;letter-spacing:.06em\">{Esc(d.Name).ToUpperInvariant()}</p><p style=\"margin:8px 0 0;font-family:{Sans};font-size:12px;letter-spacing:.28em;color:#E3C06B;font-weight:700\">{Esc(d.Headline).ToUpperInvariant()}</p></td></tr>");
         sb.Append($"<tr><td colspan=\"2\" style=\"background:{Gold};height:4px;padding:0\"></td></tr>");
         sb.Append($"<tr><td style=\"width:33%;vertical-align:top;background:{Cream};padding:22px 22px\">");
-        sb.Append(H3("Contact"));
-        sb.Append($"<p style=\"font-family:{Sans};font-size:12px;color:{Ink};line-height:1.9;margin:0\">alexandra.morgan@example.com<br/>+1 (555) 014-2277<br/>Seattle, WA<br/>linkedin.com/in/alexandramorgan<br/>alexandramorgan.design</p>");
-        sb.Append(H3("Skills"));
-        foreach (var (s, n) in skills) sb.Append($"<p style=\"font-family:{Sans};font-size:12px;color:{Ink};margin:0 0 7px\">{s}<br/><span style=\"color:{Gold};letter-spacing:.18em;font-size:11px\">{Dots(n)}</span></p>");
-        sb.Append(H3("Languages"));
-        sb.Append($"<p style=\"font-family:{Sans};font-size:12px;color:{Ink};line-height:1.8;margin:0\">English — native<br/>Spanish — fluent<br/>French — intermediate</p>");
-        sb.Append(H3("Education"));
-        sb.Append($"<p style=\"font-family:{Sans};font-size:12px;color:{Ink};line-height:1.6;margin:0\"><strong>M.Des. Interaction Design</strong><br/>University of Washington<br/><span style=\"color:{Grey}\">2012 – 2014</span></p>");
-        sb.Append($"<p style=\"font-family:{Sans};font-size:12px;color:{Ink};line-height:1.6;margin:10px 0 0\"><strong>B.A. Visual Communication</strong><br/>Oregon State University<br/><span style=\"color:{Grey}\">2008 – 2012</span></p>");
-        sb.Append("</td><td style=\"vertical-align:top;padding:22px 30px\">");
-        sb.Append(H3("Profile"));
-        sb.Append($"<p style=\"font-family:{Sans};font-size:13px;color:{Ink};line-height:1.65;text-align:justify;margin:0\">Product designer with 10+ years of experience shaping digital products used by millions. I combine research, systems thinking and craft to turn complex problems into simple, delightful experiences — and I enjoy leading teams that do the same.</p>");
-        sb.Append(H3("Experience"));
-        void Job(string role, string co, string when, string[] bullets)
+        if (d.Contacts.Length > 0) { sb.Append(H3(Esc(l.Contact))); sb.Append($"<p style=\"font-family:{Sans};font-size:12px;color:{Ink};line-height:1.9;margin:0\">{string.Join("<br/>", d.Contacts.Select(Esc))}</p>"); }
+        if (d.Skills.Length > 0)
         {
-            sb.Append($"<p style=\"font-family:{Sans};font-size:14px;color:{Navy};margin:12px 0 0\"><strong>{role}</strong></p><p style=\"font-family:{Sans};font-size:12px;color:{Grey};margin:1px 0 6px\"><span style=\"color:#9C7434;font-weight:700\">{co}</span> · {when}</p><ul style=\"margin:0 0 6px 18px;padding:0\">");
-            foreach (var b in bullets) sb.Append($"<li style=\"font-family:{Sans};font-size:12.5px;color:{Ink};line-height:1.6\">{b}</li>");
-            sb.Append("</ul>");
+            sb.Append(H3(Esc(l.Skills)));
+            foreach (var s in d.Skills) sb.Append($"<p style=\"font-family:{Sans};font-size:12px;color:{Ink};margin:0 0 7px\">{Esc(s.Name)}<br/><span style=\"color:{Gold};letter-spacing:.18em;font-size:11px\">{Dots(Math.Clamp(s.Level, 0, 5))}</span></p>");
         }
-        Job("Lead Product Designer", "Lumen Health", "2021 – Present", ["Led a team of 7 designers across mobile and web, shipping the redesigned patient app (4.8★, +38% weekly active users).", "Built the company design system, cutting design-to-build time by 40%.", "Partnered with product and engineering to define a 3-year experience roadmap."]);
-        Job("Senior Product Designer", "Brightpath", "2017 – 2021", ["Designed the onboarding flow that raised activation from 41% to 63%.", "Ran 120+ user interviews and usability studies that informed the pricing redesign.", "Mentored 5 junior designers; two were promoted within 18 months."]);
-        Job("Product Designer", "Studio Kite", "2014 – 2017", ["Delivered web and mobile projects for 15+ clients in fintech, retail and education.", "Introduced a lightweight research practice adopted across the agency."]);
-        sb.Append(H3("Recognition"));
-        sb.Append($"<p style=\"font-family:{Sans};font-size:12.5px;color:{Ink};line-height:1.7;margin:0\">Red Dot Design Award 2023 · Speaker, Config 2022 · Featured in <em>Fast Company</em> “Most Innovative Health Apps” 2022</p>");
+        if (d.Languages.Length > 0) { sb.Append(H3(Esc(l.Languages))); sb.Append($"<p style=\"font-family:{Sans};font-size:12px;color:{Ink};line-height:1.8;margin:0\">{string.Join("<br/>", d.Languages.Select(Esc))}</p>"); }
+        if (d.Education.Length > 0)
+        {
+            sb.Append(H3(Esc(l.Education)));
+            var first = true;
+            foreach (var e in d.Education) { sb.Append($"<p style=\"font-family:{Sans};font-size:12px;color:{Ink};line-height:1.6;margin:{(first ? "0" : "10px 0 0")}\"><strong>{Esc(e.Title)}</strong><br/>{Esc(e.School)}<br/><span style=\"color:{Grey}\">{Esc(e.When)}</span></p>"); first = false; }
+        }
+        sb.Append("</td><td style=\"vertical-align:top;padding:22px 30px\">");
+        if (!string.IsNullOrWhiteSpace(d.Profile)) { sb.Append(H3(Esc(l.Profile))); sb.Append($"<p style=\"font-family:{Sans};font-size:13px;color:{Ink};line-height:1.65;text-align:justify;margin:0\">{Esc(d.Profile)}</p>"); }
+        if (d.Jobs.Length > 0)
+        {
+            sb.Append(H3(Esc(l.Experience)));
+            foreach (var j in d.Jobs)
+            {
+                sb.Append($"<p style=\"font-family:{Sans};font-size:14px;color:{Navy};margin:12px 0 0\"><strong>{Esc(j.Role)}</strong></p><p style=\"font-family:{Sans};font-size:12px;color:{Grey};margin:1px 0 6px\"><span style=\"color:#9C7434;font-weight:700\">{Esc(j.Company)}</span> · {Esc(j.When)}</p><ul style=\"margin:0 0 6px 18px;padding:0\">");
+                foreach (var b in j.Bullets) sb.Append($"<li style=\"font-family:{Sans};font-size:12.5px;color:{Ink};line-height:1.6\">{Esc(b)}</li>");
+                sb.Append("</ul>");
+            }
+        }
+        if (!string.IsNullOrWhiteSpace(d.Extra)) { sb.Append(H3(Esc(l.Extra))); sb.Append($"<p style=\"font-family:{Sans};font-size:12.5px;color:{Ink};line-height:1.7;margin:0\">{d.Extra}</p>"); }
         sb.Append("</td></tr></table>");
         return sb.ToString();
     }
@@ -465,6 +482,34 @@ public static class TemplateFactory
         return new Shape { Name = name, Kind = ShapeKindType.Shape, Geom = new Geom { PresetName = "rect" }, Xfrm = Xfrm.New(x, y, w, h), Fill = Fill.None, Line = Line.None, Text = body };
     }
 
+    /// <summary>Presentazione costruita da dati (titolo, sottotitolo, diapositive con titolo ed elenco) con lo stile del modello Stilo.</summary>
+    public static Stilo.Presentation.Models.Presentation BuildDeck(string title, string subtitle, IEnumerable<DeckSlide> slides)
+    {
+        var pres = new Stilo.Presentation.Models.Presentation { SlideSize = new Size(960, 540), NextId = 2 };
+        var master = DefaultTemplate.CreateMaster(); master.Name = "Stilo Gold"; master.Theme.Name = "Stilo Gold";
+        pres.Masters.Add(master);
+        pres.NextId = 1000; var layouts = master.Layouts; uint sid = 256;
+        Slide Add(Rgba bg) { var s = DefaultTemplate.NewSlide(pres, layouts[0], sid++); s.Shapes.Clear(); s.Background = new Background { Fill = Solid(bg) }; pres.Slides.Add(s); return s; }
+        Shape Put(Slide s, Shape sh) { sh.Id = new ShapeId(pres.NextId++); s.Shapes.Add(sh); return sh; }
+
+        var s1 = Add(CNavy);
+        Put(s1, Box("Gold band", 0, 0, 24, 540, Solid(CGold)));
+        Put(s1, Box("Decor", 560, -120, 520, 520, Solid(Rgba.FromHex("27345A")), "ellipse"));
+        Put(s1, Txt("Title", 80, 170, 760, 140, title, 44, CWhite, true, anchor: Anchor.Bottom));
+        if (!string.IsNullOrWhiteSpace(subtitle)) Put(s1, Txt("Subtitle", 80, 330, 760, 60, subtitle, 20, Rgba.FromHex("E3C06B")));
+        foreach (var d in slides)
+        {
+            var s = Add(CCream);
+            Put(s, Box("Gold band", 0, 0, 960, 8, Solid(CGold)));
+            Put(s, Txt("Title", 60, 36, 840, 70, d.Title, 32, CNavy, true, anchor: Anchor.Middle));
+            var bullets = d.Bullets.Where(b => !string.IsNullOrWhiteSpace(b)).ToArray();
+            if (bullets.Length > 0) Put(s, Txt("Body", 70, 130, 820, 360, string.Join("\n", bullets.Select(b => "•  " + b)), bullets.Length > 6 ? 20 : 24, CInk));
+        }
+        return pres;
+    }
+
+    public sealed record DeckSlide(string Title, string[] Bullets);
+
     private static Stilo.Presentation.Models.Presentation Deck()
     {
         var pres = new Stilo.Presentation.Models.Presentation { SlideSize = new Size(960, 540), NextId = 2 };
@@ -540,3 +585,28 @@ public static class TemplateFactory
         return pres;
     }
 }
+
+/// <summary>Una competenza con un livello da 0 a 5.</summary>
+public sealed record CvSkill(string Name, int Level);
+/// <summary>Un titolo di studio.</summary>
+public sealed record CvEducation(string Title, string School, string When);
+/// <summary>Un'esperienza di lavoro con i suoi punti.</summary>
+public sealed record CvJob(string Role, string Company, string When, string[] Bullets);
+
+/// <summary>I titoli delle sezioni del curriculum nella lingua scelta.</summary>
+public sealed record CvLabels(string Contact, string Skills, string Languages, string Education, string Profile, string Experience, string Extra)
+{
+    public static CvLabels For(string? lang) => (lang ?? "en").ToLowerInvariant()[..Math.Min(2, (lang ?? "en").Length)] switch
+    {
+        "it" => new("Contatti", "Competenze", "Lingue", "Formazione", "Profilo", "Esperienza", "Altro"),
+        "fr" => new("Contact", "Compétences", "Langues", "Formation", "Profil", "Expérience", "Divers"),
+        "de" => new("Kontakt", "Kenntnisse", "Sprachen", "Ausbildung", "Profil", "Berufserfahrung", "Weiteres"),
+        "es" => new("Contacto", "Competencias", "Idiomas", "Formación", "Perfil", "Experiencia", "Otros"),
+        "pt" => new("Contacto", "Competências", "Idiomas", "Formação", "Perfil", "Experiência", "Outros"),
+        _ => new("Contact", "Skills", "Languages", "Education", "Profile", "Experience", "Other"),
+    };
+}
+
+/// <summary>I dati di un curriculum, da cui <see cref="TemplateFactory.BuildCv"/> costruisce la pagina.</summary>
+public sealed record CvData(string Name, string Headline, string[] Contacts, string Profile, CvSkill[] Skills, string[] Languages,
+    CvEducation[] Education, CvJob[] Jobs, string Extra, CvLabels Labels);
