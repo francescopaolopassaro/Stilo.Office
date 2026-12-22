@@ -70,6 +70,39 @@ public static class SingleInstance
         }
     }
 
+    /// <summary>
+    /// Attende fino a 20 s che un'altra istanza mostri una finestra. Se non succede, la termina
+    /// e restituisce true (si può diventare primari); false se l'istanza è sana.
+    /// </summary>
+    public static bool ReplaceStalePrimary()
+    {
+        try
+        {
+            using var self = System.Diagnostics.Process.GetCurrentProcess();
+            for (var i = 0; i < 40; i++)
+            {
+                var others = System.Diagnostics.Process.GetProcessesByName(self.ProcessName)
+                    .Where(p => p.Id != self.Id).ToList();
+                try
+                {
+                    if (others.Count == 0) return true;
+                    if (others.Any(p => { p.Refresh(); return p.MainWindowHandle != IntPtr.Zero; })) return false;
+                }
+                finally { foreach (var p in others) p.Dispose(); }
+                Thread.Sleep(500);
+            }
+
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName(self.ProcessName).Where(p => p.Id != self.Id))
+            {
+                try { p.Kill(true); p.WaitForExit(3000); } catch { }
+                p.Dispose();
+            }
+            Thread.Sleep(300);
+            return true;
+        }
+        catch { return false; }
+    }
+
     private static async Task ServerLoopAsync()
     {
         while (true)

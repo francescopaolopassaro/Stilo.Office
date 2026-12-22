@@ -42,7 +42,11 @@ internal static class Program
         {
             Console.WriteLine("[Stilo.Office] Istanza già attiva: inoltro i file e chiudo.");
             SingleInstance.ForwardToPrimary(args);
-            return;
+
+            // Se l'istanza primaria è rimasta viva senza finestra (zombie), la sostituiamo invece di non aprire nulla.
+            if (!SingleInstance.ReplaceStalePrimary() || !SingleInstance.TryBecomePrimary())
+                return;
+            Console.WriteLine("[Stilo.Office] Istanza precedente senza finestra: sostituita.");
         }
 
         // Un'altra istanza (o un secondo avvio) ci invia i propri argomenti.

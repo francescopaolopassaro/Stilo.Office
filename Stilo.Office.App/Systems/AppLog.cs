@@ -32,7 +32,7 @@ internal static class AppLog
             catch { /* another instance has it open: keep appending */ }
 
             var stream = new FileStream(Path, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
-            var file = new StreamWriter(stream, new UTF8Encoding(false)) { AutoFlush = true };
+            var file = new StreamWriter(stream, new UTF8Encoding(true)) { AutoFlush = true };
             var outW = new Tee(file, Console.Out, "");
             var errW = new Tee(file, Console.Error, "[ERR] ");
             Console.SetOut(outW); Console.SetError(errW);

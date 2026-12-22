@@ -5,6 +5,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+- App: if a previous instance is left running without a window, a new launch now replaces it instead of silently doing nothing.
+- App: the log file is written with a UTF-8 BOM, so accented characters read correctly in any viewer.
+
 ## [0.1.17-beta] - 2026-12-19
 
 ### Added
